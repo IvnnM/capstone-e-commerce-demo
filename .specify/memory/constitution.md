@@ -1,8 +1,10 @@
 <!--
 Sync Impact Report
-Version change: (none) → 1.0.0
-Modified principles: not applicable (initial adoption)
-Added sections: Core Principles; Technical Constraints; Development Workflow & Quality Gates; Governance
+Version change: 1.0.0 → 2.0.0
+Modified principles: I. Local-First, Durable Data — logout redefined from session-only clear to the
+mmc demo's "Logout and reset data?" flow: confirm, wipe all demo-owned data and drafts, restore
+initial demo data, then sign out
+Added sections: none
 Removed sections: none
 Follow-up TODOs: none
 -->
@@ -16,9 +18,12 @@ All application data MUST persist in browser `localStorage` under the versioned 
 The demo MUST run with no backend, remote API, or server-side database. Reads and writes MUST
 tolerate missing, malformed, or unavailable storage without crashing; invalid records MUST be
 discarded or normalized, never rendered as valid data. Schema changes MUST include a migration or
-normalization path so existing demo data survives. Logout MUST clear only the auth session; other
-`cec:v1:` data MUST be preserved. Rationale: browser storage is the only source of truth, and demo
-data loss or a storage exception must never break the app.
+normalization path so existing demo data survives. Logout MUST follow the mmc demo's
+"Logout and reset data?" pattern: ask for confirmation, then remove every demo-owned key (all data,
+drafts, and the session), restore the initial demo data, and return to a signed-out state. Keys
+outside the demo's namespaces MUST NOT be touched. Rationale: browser storage is the only source of
+truth, a storage exception must never break the app, and a confirmed logout must give the next demo
+session a clean, predictable starting state.
 
 ### II. Demo Auth & Role Integrity
 Authentication MUST use seeded demo accounts only; self-registration, password recovery, and email
@@ -67,7 +72,10 @@ accessibility is part of a usable e-commerce interface.
   Node.js 20 or later.
 - **Architecture**: browser-only. No backend, remote API, or server-side database.
 - **Persistence**: `localStorage` keyed under `cec:v1:`. Session values are JSON and MUST be
-  validated on read; malformed storage MUST fall back to a signed-out state.
+  validated on read; malformed storage MUST fall back to a signed-out state. Logout clears every
+  key owned by the demo (including drafts and the session), restores the initial demo data, and
+  leaves keys outside the demo's namespaces alone, mirroring `mmc-project-tracking-demo`'s
+  confirmed "Logout and reset data?" flow.
 - **Auth**: exactly two seeded demo accounts — `customer@demo.example` / `demo` (Customer) and
   `personnel@demo.example` / `demo` (Personnel). Session lasts until logout with no expiry timer.
   Login page fields start empty; the demo accounts are listed on the login page.
@@ -94,4 +102,4 @@ semantic rules: MAJOR for removing or redefining a principle, MINOR for adding a
 section, PATCH for clarifications. Every review MUST check compliance. A violation MUST be fixed or
 explicitly removed before merge. Runtime guidance lives in `specs/` and this file.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-18 | **Last Amended**: 2026-12-18
+**Version**: 2.0.0 | **Ratified**: 2026-12-18 | **Last Amended**: 2026-12-18
