@@ -34,3 +34,4 @@
 - Validation run 1 (2026-12-18): all items pass; no spec updates required beyond adding the keyboard/label note to US1 scenario 1 for FR-015 traceability.
 - User decisions confirmed before writing: 2 demo accounts (Customer/Personnel), one shared `/login` with role select, in-app role switch without re-login, session under `cec:v1:` until logout, real CAPSTONE branding and assets, "Forgot Password?"/"Register here" omitted, public landing at `/`, placeholder `/shop` and `/dashboard`.
 - No `/speckit.clarify` needed; spec is ready for `/speckit.plan`.
+- Validation run 2 (2026-12-18): logout changed per user request to mirror the mmc demo's confirmed "Logout and reset data?" flow — US4, edge cases, FR-010, key entities, SC-006, and assumptions updated; all checklist items still pass.

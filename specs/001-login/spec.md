@@ -66,20 +66,22 @@ A signed-in user changes their active role with an in-app role switch. The role 
 
 ---
 
-### User Story 4 - Log out (Priority: P2)
+### User Story 4 - Log out and reset demo data (Priority: P2)
 
-A signed-in user logs out from the header. Only the session is removed; any other locally stored demo data is left untouched. After logout, protected screens are no longer reachable.
+A signed-in user logs out from the header. Logout follows the mmc demo's "Logout and reset data?" pattern: a confirmation dialog warns that the demo data saved in this browser (records and unsaved form drafts) will be permanently deleted and the initial demo data restored. Confirming removes every demo-owned stored key, restores the initial demo data, signs the user out, and returns them to `/login`. Choosing "Keep data" keeps the user signed in and changes nothing.
 
-**Why this priority**: Completing the session lifecycle makes the login feature demonstrable end to end.
+**Why this priority**: Completing the session lifecycle makes the login feature demonstrable end to end, and the confirm-and-reset behavior mirrors the mmc demo so each presentation starts from a clean seeded state.
 
-**Independent Test**: Sign in, log out → back on `/login`; press browser Back or open `/shop` directly → redirected to `/login`; sign in again works.
+**Independent Test**: Sign in → activate Logout → confirmation dialog appears → "Keep data" closes it and keeps the user signed in with data intact → Logout again → "Logout and reset" → lands on `/login`, demo-owned data is back to initial seed → browser Back or direct `/shop` redirects to `/login` → sign in again works.
 
 **Acceptance Scenarios**:
 
-1. **Given** a signed-in user on any protected screen, **When** they activate Logout, **Then** the session is cleared and they are taken to `/login`.
-2. **Given** a user has just logged out, **When** they use the browser Back button or open `/shop`/`/dashboard` directly, **Then** they are redirected to `/login`.
-3. **Given** locally stored data under the demo's storage namespace exists from earlier use, **When** the user logs out, **Then** only the session is removed and all other stored data remains unchanged.
-4. **Given** a user logged out, **When** they sign in again with either demo account, **Then** sign-in works normally.
+1. **Given** a signed-in user on any protected screen, **When** they activate Logout, **Then** a confirmation dialog titled "Logout and reset data?" opens, explaining that changes saved in this browser (demo records and unsaved form drafts) will be permanently deleted and that the initial demo data will be restored, with actions "Keep data" and "Logout and reset" (danger style).
+2. **Given** the confirmation dialog is open, **When** the user chooses "Keep data" or dismisses the dialog, **Then** the dialog closes, the user stays signed in on the current screen, and no stored data changes.
+3. **Given** the confirmation dialog is open, **When** the user chooses "Logout and reset", **Then** every demo-owned stored key (all records, drafts, and the session) is removed, the initial demo data is restored, and the user is taken to `/login`.
+4. **Given** a user has just confirmed logout, **When** they use the browser Back button or open `/shop`/`/dashboard` directly, **Then** they are redirected to `/login`.
+5. **Given** a user confirmed logout, **When** they sign in again with either demo account, **Then** sign-in works normally and the demo shows the restored initial data, not any earlier saved changes.
+6. **Given** storage keys belonging to other apps exist in the same browser, **When** logout is confirmed, **Then** only demo-owned keys are removed and unrelated keys remain unchanged.
 
 ---
 
@@ -110,7 +112,9 @@ Every screen in this slice looks like the real CAPSTONE project: the login card,
 - Rapid double-submit of the login form → only one session is created and navigation happens once.
 - Back link on the login page while already signed in → lands on role home via the `/` redirect; never shows login form to a signed-in user.
 - Unknown address → not-found screen with a link/action back to role home (signed in) or landing/login (guest).
-- Logout while on `/dashboard` or `/shop` → lands on `/login`; browser Back does not reveal the protected screen.
+- Logout from `/dashboard` or `/shop` while signed in → confirmation dialog appears; confirming lands on `/login`, and browser Back does not reveal the protected screen.
+- Logout dialog dismissed (Keep data, close, or Escape) → user stays signed in on the same screen with all stored data unchanged.
+- Confirming logout while local storage is partially unavailable → cleanup is best-effort; the user still ends signed out on `/login` and nothing crashes.
 - Switching role then refreshing → stays in switched role, on the matching screen.
 - Clearing browser site data → signs the user out (expected for local-only data).
 
@@ -130,7 +134,7 @@ Every screen in this slice looks like the real CAPSTONE project: the login card,
 - **FR-007**: System MUST guard routes: signed-out visitors requesting `/shop` or `/dashboard` are redirected to `/login`; signed-in users requesting `/login` or `/` are redirected to their active role's home; a signed-in user requesting the other role's screen is redirected to their active role's home.
 - **FR-008**: System MUST show signed-out visitors the public landing at `/` styled after the real CAPSTONE landing: "DKAT Store." navbar with a Staff Login button, hero heading "DKAT Chlorine and Swimming Pool Supply Trading", supporting text, product image grid, and a sign-in call to action; both buttons lead to `/login`.
 - **FR-009**: System MUST show a role switch (Customer ↔ Personnel) on signed-in screens. Changing it MUST update the active role without re-login, persist the new role across refreshes, and transfer the user to that role's screen (`/shop` ↔ `/dashboard`).
-- **FR-010**: System MUST provide a Logout control on signed-in screens that clears only the session, returns the user to `/login`, and leaves all other locally stored demo data untouched.
+- **FR-010**: System MUST provide a Logout control on signed-in screens that opens a confirmation dialog titled "Logout and reset data?" explaining that demo data saved in this browser (records and unsaved form drafts) will be permanently deleted and the initial demo data restored, with actions "Keep data" and "Logout and reset" (danger style). "Keep data" or dismissing the dialog MUST leave the user signed in with no data change. "Logout and reset" MUST remove every demo-owned storage key (records, drafts, and session), restore the initial demo data, and send the user to `/login`; storage keys outside the demo's namespaces MUST NOT be modified.
 - **FR-011**: `/shop` MUST be a placeholder Customer screen using the real customer storefront chrome (dark-blue theme, Inter typeface, "DKAT Store." navbar) showing the signed-in user's name, the role switch, Logout, and a simple placeholder message. `/dashboard` MUST be a placeholder Personnel screen using the real personnel page styling with the signed-in user's name, the role switch, Logout, and a simple placeholder message. Neither screen contains real shop, cart, order, or dashboard features yet.
 - **FR-012**: System MUST match the real CAPSTONE login design: centered white card on a light grey (`#f0f0f0`) page, Arial typeface, arrow Back link at the top-left of the card, centered title, bold labels, full-width blue (`#007bff`) Login button, and eye-icon password toggle. The role selector MUST follow the real personnel login Role field styling. The "Forgot Password?" and "Register here" links MUST be omitted.
 - **FR-013**: System MUST persist all data in browser `localStorage` under the `cec:v1:` key prefix. Malformed or unrecognized stored values MUST be treated as signed out and never crash the app; if storage is unavailable or full, sign-in MUST fail gracefully with a clear message.
@@ -140,7 +144,9 @@ Every screen in this slice looks like the real CAPSTONE project: the login card,
 ### Key Entities
 
 - **Demo Account**: A seeded demo identity with display name, email, password, and role (Customer or Personnel). Exactly two exist; they are listed on the login page.
-- **Session**: The signed-in state persisted locally under the `cec:v1:` namespace: user identity (display name, email), active role (Customer or Personnel), and sign-in timestamp. Survives refreshes and restarts; cleared only by Logout or browser storage clearing.
+- **Session**: The signed-in state persisted locally under the `cec:v1:` namespace: user identity (display name, email), active role (Customer or Personnel), and sign-in timestamp. Survives refreshes and restarts; cleared by a confirmed Logout (full demo reset) or browser storage clearing.
+- **Draft**: Unsaved form input stored locally under the demo's storage namespace; wiped together with all other demo-owned data on a confirmed Logout.
+- **Initial Demo Data**: The seeded starting dataset restored on every confirmed Logout (the two demo accounts in this slice, plus seeded records from later specs).
 
 ## Success Criteria *(mandatory)*
 
@@ -151,7 +157,7 @@ Every screen in this slice looks like the real CAPSTONE project: the login card,
 - **SC-003**: All guard cases behave correctly: signed-out requests to `/shop` or `/dashboard` redirect to `/login`; signed-in requests to `/login` or `/` redirect to the role home; signing in with the other role selected never succeeds.
 - **SC-004**: Zero dead or placeholder links: the login page and landing have no "Forgot Password?" or "Register here" links, and every visible link or button leads to a working destination.
 - **SC-005**: Wrong credentials or mismatched role attempts never produce a signed-in state (0 of tested attempts create a session).
-- **SC-006**: After logout, no protected screen is reachable via direct address or browser Back, and 100% of pre-existing non-session data under the demo's storage namespace is unchanged.
+- **SC-006**: After a confirmed logout, no protected screen is reachable via direct address or browser Back; 100% of demo-owned stored keys are reset to the initial seeded state (earlier saved changes and drafts gone), while 100% of keys outside the demo's namespaces remain unchanged.
 - **SC-007**: Every screen becomes usable in under 1 second on a standard desktop browser.
 - **SC-008**: Side-by-side comparison against the real CAPSTONE login, landing, customer storefront, and personnel screens shows matching colors, typography, layout, and DKAT branding assets on every screen in this slice.
 
@@ -163,5 +169,6 @@ Every screen in this slice looks like the real CAPSTONE project: the login card,
 - The role selector has no default selection and must be chosen explicitly, matching the real personnel login form behavior.
 - Only two roles exist in the demo: Customer and Personnel. The real project's separate Employee/Admin split is not reproduced.
 - `/shop` and `/dashboard` are placeholders only; product catalog, cart, checkout, and management modules come in later specs.
-- The `mmc-project-tracking-demo` login pattern (seeded demo credentials, page-prefilled demo info, localStorage session, in-app role switch) is the behavioral reference; the real `CAPSTONE` project (`customer_login/login_form.php`, `personnel_login/login_form.php`, `index.php`, `assets/css/customer.css`, `assets/css/personnel.css`, `assets/images/*`) is the visual reference.
+- The `mmc-project-tracking-demo` login pattern (seeded demo credentials, demo accounts listed on the login page, localStorage session, in-app role switch, confirmed "Logout and reset data?" logout) is the behavioral reference; the real `CAPSTONE` project (`customer_login/login_form.php`, `personnel_login/login_form.php`, `index.php`, `assets/css/customer.css`, `assets/css/personnel.css`, `assets/images/*`) is the visual reference.
+- Logout mirrors the mmc demo: a confirmation dialog ("Logout and reset data?" with "Keep data" and "Logout and reset"), then all demo-owned data and drafts are wiped, the initial demo data is re-seeded, and the user is signed out. In this slice the only seeded data is the two demo accounts; seeded records added by later specs are restored by the same reset.
 - Desktop browsers are the primary target; mobile is best-effort for this slice.
