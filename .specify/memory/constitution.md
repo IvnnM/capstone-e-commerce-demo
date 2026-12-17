@@ -1,50 +1,97 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report
+Version change: (none) → 1.0.0
+Modified principles: not applicable (initial adoption)
+Added sections: Core Principles; Technical Constraints; Development Workflow & Quality Gates; Governance
+Removed sections: none
+Follow-up TODOs: none
+-->
+
+# Capstone E-Commerce Demo Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Local-First, Durable Data
+All application data MUST persist in browser `localStorage` under the versioned `cec:v1:` namespace.
+The demo MUST run with no backend, remote API, or server-side database. Reads and writes MUST
+tolerate missing, malformed, or unavailable storage without crashing; invalid records MUST be
+discarded or normalized, never rendered as valid data. Schema changes MUST include a migration or
+normalization path so existing demo data survives. Logout MUST clear only the auth session; other
+`cec:v1:` data MUST be preserved. Rationale: browser storage is the only source of truth, and demo
+data loss or a storage exception must never break the app.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### II. Demo Auth & Role Integrity
+Authentication MUST use seeded demo accounts only; self-registration, password recovery, and email
+verification are out of scope. There are exactly two roles: **Customer** and **Personnel**.
+Credentials MUST be validated against the seeded demo accounts, and sign-in MUST reject a role that
+does not match the account. The session MUST persist in `localStorage` across refreshes until
+logout. Unauthenticated visitors MUST be redirected from protected routes to `/login`; authenticated
+users MUST be redirected away from `/login` and `/` to their role's landing page (Customer →
+`/shop`, Personnel → `/dashboard`). The active role MUST switch between Customer and Personnel
+without re-login, persist across refresh, and transfer the user to the matching role's screen.
+Route guards and role checks MUST be enforced in the routing layer, never assumed from hidden
+links or buttons. Rationale: the login and role flow is the backbone every later demo feature
+hangs off, and client-side role routing must behave consistently everywhere.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### III. Design Fidelity to the Real CAPSTONE
+The demo MUST reproduce the front-end design and DKAT branding of the real CAPSTONE project
+(`..\CAPSTONE`): the white 400px login card on the `#f0f0f0` background with Arial, Bootstrap Icons
+password eye toggle, and `#007bff` login button; the public landing look of `index.php`; the
+customer storefront chrome from `assets/css/customer.css` (Inter, `#003366` dark-blue gradient,
+`#17e6e6` accent, "DKAT Store." navbar); and the personnel page styling from
+`assets/css/personnel.css`. Real assets (logo, product images) MUST be copied from the CAPSTONE
+project, never hotlinked from the PHP app at runtime. New screens MUST NOT invent a divergent
+visual language; placeholder pages MUST keep the real chrome. The "Forgot Password?" and
+"Register here" links are intentionally omitted until those flows exist. Rationale: the demo exists
+to show the capstone's actual interface with a working front-end before wiring the PHP backend.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### IV. Test-First Delivery (NON-NEGOTIABLE)
+New behavior MUST start with a failing test. Bug fixes MUST add a regression test that fails before
+the fix and passes after it. Unit tests MUST cover auth, session, role, routing, and storage logic;
+Playwright tests MUST cover each user story's critical path. A change MUST NOT merge while
+`npm test` or the relevant end-to-end suite fails. Non-behavioral changes such as docs or formatting
+may skip new tests. Rationale: auth and role routing carry the highest regression risk in the demo,
+and tests are the only repeatable proof.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### V. Simple, Typed, Accessible UI
+Application code MUST be TypeScript and MUST keep the React 19 + Vite + Bootstrap 5 + React Router
+stack. New runtime dependencies MUST be justified against the standard library and existing
+packages; unused or speculative abstractions MUST NOT be added. Interactive controls MUST be
+keyboard reachable and labeled, and every screen MUST meet the one-second load target on a standard
+desktop browser. Rationale: a small dependency surface keeps the demo maintainable, and
+accessibility is part of a usable e-commerce interface.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+## Technical Constraints
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+- **Stack**: React 19, TypeScript, Vite, Bootstrap 5 (5.3.x), Bootstrap Icons, and React Router.
+  Node.js 20 or later.
+- **Architecture**: browser-only. No backend, remote API, or server-side database.
+- **Persistence**: `localStorage` keyed under `cec:v1:`. Session values are JSON and MUST be
+  validated on read; malformed storage MUST fall back to a signed-out state.
+- **Auth**: exactly two seeded demo accounts — `customer@demo.example` / `demo` (Customer) and
+  `personnel@demo.example` / `demo` (Personnel). Session lasts until logout with no expiry timer.
+  Login page fields start empty; the demo accounts are listed on the login page.
+- **Design source**: `..\CAPSTONE` (`customer_login/login_form.php`,
+  `personnel_login/login_form.php`, `index.php`, `assets/css/customer.css`,
+  `assets/css/personnel.css`, `assets/images/*`). Assets are copied into this project.
+- **Verification**: `npm test`, `npm run test:e2e`, and `npm run build` MUST pass before merge.
+- **Targets**: current desktop Chrome, Edge, Firefox, and Safari. Mobile is best-effort for v1.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+## Development Workflow & Quality Gates
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+- Every feature MUST have `specs/<feature>/spec.md`, `plan.md`, and `tasks.md` before implementation.
+- Feature work MUST use a branch. Direct commits to the default branch are not allowed.
+- Review MUST verify requirement traceability, session/role behavior, design fidelity, and test
+  evidence.
+- Generated Spec Kit commands under `.opencode/commands/speckit.*` MUST NOT be hand-edited. Use the
+  Spec Kit workflow, presets, or project-local overrides instead.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution supersedes other project practices when they conflict. Amendments require a pull
+request that states the change, updates the version and dates, and passes review. Versioning follows
+semantic rules: MAJOR for removing or redefining a principle, MINOR for adding a principle or
+section, PATCH for clarifications. Every review MUST check compliance. A violation MUST be fixed or
+explicitly removed before merge. Runtime guidance lives in `specs/` and this file.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-12-18 | **Last Amended**: 2026-12-18
