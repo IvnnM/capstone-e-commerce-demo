@@ -1,0 +1,42 @@
+/*
+ * Scoped subset of CAPSTONE assets/css/responsive.css (linked by index.php
+ * and customer_view.php). Container max-widths and fluid images are applied
+ * only under the landing wrapper so they do not alter other demo screens.
+ */
+
+.landing-page .container {
+  width: 100%;
+  padding-right: 1rem;
+  padding-left: 1rem;
+  margin-right: auto;
+  margin-left: auto;
+}
+
+@media (min-width: 576px) {
+  .landing-page .container {
+    max-width: 540px;
+  }
+}
+
+@media (min-width: 768px) {
+  .landing-page .container {
+    max-width: 720px;
+  }
+}
+
+@media (min-width: 992px) {
+  .landing-page .container {
+    max-width: 960px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .landing-page .container {
+    max-width: 1140px;
+  }
+}
+
+.landing-page img {
+  max-width: 100%;
+  height: auto;
+}

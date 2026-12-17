@@ -1,0 +1,73 @@
+/*
+ * Scoped adaptation of CAPSTONE assets/css/personnel.css used by the
+ * personnel view. All selectors live under .dashboard-page.
+ */
+
+.dashboard-page {
+  overflow-x: hidden;
+  position: relative;
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-weight: 400;
+  line-height: 28px;
+  color: #6a6a6a;
+  font-size: 14px;
+  background-color: #eff2f1;
+  min-height: 100vh;
+}
+
+.dashboard-page *,
+.dashboard-page *::before,
+.dashboard-page *::after {
+  box-sizing: border-box;
+}
+
+.dashboard-page .fade-element {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(20px);
+  transition:
+    opacity 0.6s ease-in-out,
+    transform 0.6s ease-in-out,
+    visibility 0.6s;
+  height: 0;
+  overflow: hidden;
+}
+
+.dashboard-page .fade-element.show {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  height: auto;
+}
+
+/* Real personnel .card treatment adapted to the placeholder card */
+.dashboard-page .personnel-placeholder-card {
+  transition: transform 0.3s;
+  border-radius: 10px;
+  color: #023a4a;
+  border: 1px solid #023a4a;
+  background-color: #ffffff;
+}
+
+.dashboard-page .personnel-placeholder-card:hover {
+  color: #056174;
+  border-color: #056174;
+  transform: translateY(-5px);
+}
+
+.dashboard-page .hover-shadow {
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+}
+
+.dashboard-page .icon {
+  display: block;
+  margin: 0 auto;
+}
+
+.dashboard-page .card-title {
+  font-weight: bold;
+}
+
+.dashboard-page .card-text {
+  font-size: 0.9rem;
+}

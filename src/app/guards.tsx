@@ -1,0 +1,38 @@
+import type { ReactNode } from 'react';
+import { Navigate } from 'react-router-dom';
+import { useAuth } from '../auth/AuthContext';
+import { homeForRole } from '../auth/roles';
+import type { Role } from '../types/entities';
+import LandingPage from '../features/landing/LandingPage';
+
+interface RequireRoleProps {
+  role: Role;
+  children: ReactNode;
+}
+
+/** Guards a role's screens in the routing layer, never in hidden buttons. */
+export function RequireRole({ role, children }: RequireRoleProps) {
+  const { session } = useAuth();
+
+  if (!session) return <Navigate to="/login" replace />;
+  if (session.role !== role) {
+    return <Navigate to={homeForRole(session.role)} replace />;
+  }
+  return <>{children}</>;
+}
+
+/** Keeps signed-in users away from the login form. */
+export function RedirectIfAuthed({ children }: { children: ReactNode }) {
+  const { session } = useAuth();
+
+  if (session) return <Navigate to={homeForRole(session.role)} replace />;
+  return <>{children}</>;
+}
+
+/** Shows the public landing to guests; signed-in users go to their role home. */
+export function LandingGate() {
+  const { session } = useAuth();
+
+  if (session) return <Navigate to={homeForRole(session.role)} replace />;
+  return <LandingPage />;
+}

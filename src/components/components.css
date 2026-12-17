@@ -1,0 +1,135 @@
+/* Shared app-wide component styling. Page themes scope their own overrides. */
+
+.app-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1060;
+  overflow-y: auto;
+  background-color: rgba(15, 23, 42, 0.58);
+  padding: 1rem;
+}
+
+.app-modal-backdrop .modal-dialog {
+  margin: 3rem auto;
+  max-width: 500px;
+}
+
+.app-modal-backdrop .modal-content {
+  border: none;
+  border-radius: 0.75rem;
+  box-shadow: 0 1.25rem 3rem rgba(15, 23, 42, 0.35);
+}
+
+.app-modal-backdrop .modal-content:focus {
+  outline: none;
+}
+
+.app-modal-backdrop .modal-header {
+  border-bottom: 1px solid #e9ecef;
+}
+
+.app-modal-backdrop .modal-title {
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.app-modal-backdrop .modal-body {
+  color: #374151;
+  line-height: 1.6;
+}
+
+.app-modal-backdrop .modal-footer {
+  border-top: 1px solid #e9ecef;
+  gap: 0.5rem;
+}
+
+.app-modal-backdrop .modal-footer .btn {
+  border-radius: 0.5rem;
+  font-weight: 600;
+  padding: 0.5rem 1rem;
+}
+
+/* Role switch base styles; signed-in themes refine colors. */
+.role-switch-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  cursor: pointer;
+}
+
+.role-switch-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.role-switch-select {
+  border-radius: 0.5rem;
+  padding: 0.35rem 0.65rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.role-switch-select:focus-visible,
+.app-modal-backdrop .btn:focus-visible,
+.app-modal-backdrop .btn-close:focus-visible {
+  outline: 3px solid #0d6efd;
+  outline-offset: 2px;
+}
+
+/* Not-found screen */
+.not-found-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background-color: #f0f0f0;
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+.not-found-card {
+  width: 100%;
+  max-width: 480px;
+  padding: 40px 32px;
+  text-align: center;
+  background-color: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 51, 102, 0.12);
+}
+
+.not-found-card h1 {
+  margin: 0 0 12px;
+  color: #003366;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.not-found-card p {
+  margin: 0 0 24px;
+  color: #56606b;
+  line-height: 1.6;
+}
+
+.not-found-link {
+  display: inline-block;
+  padding: 10px 22px;
+  border-radius: 8px;
+  background-color: #007bff;
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+}
+
+.not-found-link:hover {
+  background-color: #0056b3;
+  color: #ffffff;
+}
+
+.not-found-link:focus-visible {
+  outline: 3px solid rgba(0, 123, 255, 0.45);
+  outline-offset: 2px;
+}

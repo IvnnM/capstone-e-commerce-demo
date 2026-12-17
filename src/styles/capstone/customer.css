@@ -1,0 +1,146 @@
+/*
+ * Scoped adaptation of CAPSTONE assets/css/customer.css (the real customer
+ * storefront theme). Only the base + storefront chrome rules needed by the
+ * placeholder screen are kept, all under .shop-page to prevent global leaks.
+ */
+
+.shop-page {
+  --primary-color: #0056b3;
+  --secondary-color: #00a0dc;
+  --success-color: #036600;
+  --warning-color: #dcbb00;
+  --danger-color: #b30000;
+  --accent-color: #17e6e6;
+  --dark-blue: #003366;
+  --light-gray: #f8f9fa;
+  --text-dark: #2c3e50;
+  --text-light: #ffffff;
+  --text-muted: #727272;
+  --shadow-color: rgba(0, 0, 0, 0.1);
+  --transition: all 0.3s ease-in-out;
+
+  min-height: 100vh;
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: linear-gradient(135deg, var(--dark-blue) 0%, #001a33 100%);
+  color: var(--text-light);
+  font-weight: 400;
+  line-height: 1.8;
+  font-size: 15px;
+  padding: 0;
+  margin: 0;
+  overflow-x: hidden;
+  position: relative;
+  box-shadow: inset 0 0 10px var(--shadow-color);
+}
+
+.shop-page *,
+.shop-page *::before,
+.shop-page *::after {
+  box-sizing: border-box;
+}
+
+/* HEADER / NAVBAR (real customer header uses .custom-navbar) */
+.shop-page .custom-navbar {
+  padding: 1.5rem 0;
+  background-color: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.shop-page .custom-navbar .navbar-brand {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--text-light);
+  text-decoration: none;
+}
+
+.shop-page .custom-navbar .navbar-brand > span {
+  color: var(--accent-color);
+  opacity: 1;
+}
+
+.shop-page .custom-navbar .custom-navbar-nav li {
+  margin-left: 1rem;
+  margin-right: 1rem;
+}
+
+.shop-page .custom-navbar .custom-navbar-nav li .nav-link {
+  color: var(--text-light) !important;
+  font-weight: 500;
+  transition: var(--transition);
+  position: relative;
+  padding: 0.5rem 0;
+  cursor: default;
+}
+
+.shop-page .custom-navbar .custom-navbar-nav li .nav-link.active,
+.shop-page .custom-navbar .custom-navbar-nav li .nav-link:hover {
+  color: var(--accent-color) !important;
+}
+
+.shop-page .custom-navbar .custom-navbar-nav li .nav-link:before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 8px;
+  right: 8px;
+  background: var(--accent-color);
+  height: 3px;
+  width: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: 0.15s all ease-out;
+}
+
+.shop-page .custom-navbar .custom-navbar-nav li .nav-link:hover:before,
+.shop-page .custom-navbar .custom-navbar-nav li .nav-link.active:before {
+  opacity: 1;
+  visibility: visible;
+  width: calc(100% - 16px);
+}
+
+.shop-page .custom-navbar .custom-navbar-cta {
+  margin-left: 0 !important;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.shop-page .custom-navbar .custom-navbar-cta > li {
+  margin: 0;
+}
+
+.shop-page .custom-navbar .nav-item .btn-nav {
+  background-color: var(--accent-color);
+  color: var(--dark-blue) !important;
+  padding: 0.5rem 1.5rem;
+  border-radius: 25px;
+  font-weight: 600;
+  transition: var(--transition);
+}
+
+.shop-page .custom-navbar .btn-nav:hover {
+  background-color: var(--text-light);
+  color: var(--dark-blue) !important;
+  transform: scale(1.05);
+}
+
+/* Shared button language from customer.css kept for future storefront use */
+.shop-page .btn-shop-now {
+  background: linear-gradient(45deg, var(--secondary-color), var(--accent-color));
+  color: var(--text-light);
+  padding: 0.7rem 2rem;
+  border-radius: 30px;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-block;
+  transition: var(--transition);
+  border: none;
+}
+
+.shop-page .btn-shop-now:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+  color: var(--text-light);
+}

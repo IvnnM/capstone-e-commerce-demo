@@ -1,0 +1,245 @@
+/*
+ * Visual styling adapted from CAPSTONE customer_login/login_form.php and
+ * personnel_login/login_form.php. Scoped under .login-page so the real
+ * CAPSTONE grey/Arial login card does not leak into other screens.
+ */
+
+.login-page {
+  font-family: Arial, Helvetica, sans-serif;
+  background-color: #f0f0f0;
+  min-height: 100vh;
+  margin: 0;
+  padding: 20px;
+  color: #212529;
+}
+
+.login-page .login-container {
+  max-width: 400px;
+  margin: 40px auto 20px;
+  padding: 20px;
+  background-color: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  position: relative;
+}
+
+.login-page .form-group {
+  margin-bottom: 15px;
+}
+
+.login-page .form-group label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: bold;
+  color: #333333;
+}
+
+.login-page .form-group input,
+.login-page .form-group select {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #dddddd;
+  border-radius: 4px;
+  box-sizing: border-box;
+  background-color: #ffffff;
+  color: #212529;
+  font-family: inherit;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.login-page .form-group input:focus,
+.login-page .form-group select:focus {
+  border-color: #007bff;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+}
+
+.login-page .alert {
+  padding: 15px;
+  margin-bottom: 20px;
+  border-radius: 4px;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.login-page .alert-danger {
+  background-color: #f8d7da;
+  color: #721c24;
+  border: 1px solid #f5c6cb;
+}
+
+.login-page .btn-login {
+  width: 100%;
+  padding: 10px;
+  background-color: #007bff;
+  border: none;
+  border-radius: 4px;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: background-color 0.15s ease-in-out;
+}
+
+.login-page .btn-login:hover {
+  background-color: #0056b3;
+}
+
+.login-page .btn-login:focus-visible {
+  outline: 3px solid rgba(0, 123, 255, 0.45);
+  outline-offset: 2px;
+}
+
+.login-page .text-center {
+  text-align: center;
+}
+
+/* Password eye toggle, matching the real login form */
+.login-page .password-container {
+  position: relative;
+}
+
+.login-page .password-toggle {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: #666666;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 4px;
+}
+
+.login-page .password-toggle:hover {
+  color: #333333;
+}
+
+.login-page .password-toggle:focus-visible {
+  outline: 2px solid #007bff;
+  outline-offset: 1px;
+}
+
+.login-page .password-toggle i {
+  font-size: 1.2rem;
+}
+
+.login-page #login-password {
+  padding-right: 40px;
+}
+
+/* Arrow Back link positioned at the card's top-left */
+.login-page .back-button {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  color: #666666;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.9rem;
+  border-radius: 4px;
+}
+
+.login-page .back-button:hover {
+  color: #333333;
+}
+
+.login-page .back-button:focus-visible {
+  outline: 2px solid #007bff;
+  outline-offset: 2px;
+}
+
+.login-page .back-button i {
+  font-size: 1.2rem;
+}
+
+.login-page h2.text-center {
+  margin-top: 15px;
+  margin-bottom: 0.5rem;
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+/* Demo credentials info box shown under the card for the local-only demo */
+.login-page .demo-accounts {
+  max-width: 400px;
+  margin: 0 auto 40px;
+  padding: 16px 18px;
+  background-color: #e7f1ff;
+  border: 1px solid #b6d4fe;
+  border-radius: 8px;
+  color: #084298;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.login-page .demo-accounts h3 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.login-page .demo-accounts-hint {
+  margin: 0 0 10px;
+  color: #35639c;
+}
+
+.login-page .demo-account-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.login-page .demo-account-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  padding: 8px 10px;
+  background-color: rgba(255, 255, 255, 0.65);
+  border-radius: 6px;
+}
+
+.login-page .demo-account-role {
+  font-weight: 700;
+  color: #003366;
+}
+
+.login-page .demo-account-identity {
+  color: #35639c;
+}
+
+.login-page .demo-account-creds {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.login-page .demo-account-creds code {
+  color: #0a3622;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 420px) {
+  .login-page {
+    padding: 12px;
+  }
+
+  .login-page .demo-account-creds {
+    margin-left: 0;
+    white-space: normal;
+  }
+}
