@@ -3,6 +3,7 @@ import { Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext';
 import {
   DELIVERY_FEE,
+  formatPaymentMethod,
   formatPeso,
   getCart,
   getCartLines,
@@ -153,9 +154,7 @@ export default function CheckoutPage() {
               <div className="checkout-confirmation-details">
                 <p>
                   <strong>Payment:</strong>{' '}
-                  {placedOrder.paymentMethod === 'GCash'
-                    ? 'GCash (demo only)'
-                    : 'Cash on Delivery'}
+                  {formatPaymentMethod(placedOrder.paymentMethod)}
                 </p>
                 <p>
                   <strong>Deliver to:</strong> {placedOrder.address}
@@ -170,13 +169,22 @@ export default function CheckoutPage() {
                 ) : null}
               </div>
 
-              <Link
-                className="btn-shop-now"
-                to="/shop"
-                data-testid="continue-shopping"
-              >
-                Continue Shopping
-              </Link>
+              <div className="checkout-confirmation-actions">
+                <Link
+                  className="btn-shop-now"
+                  to="/shop"
+                  data-testid="continue-shopping"
+                >
+                  Continue Shopping
+                </Link>
+                <Link
+                  className="btn-shop-secondary"
+                  to="/orders"
+                  data-testid="view-orders"
+                >
+                  View My Orders
+                </Link>
+              </div>
             </section>
           ) : (
             <>

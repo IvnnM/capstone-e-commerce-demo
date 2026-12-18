@@ -221,7 +221,7 @@
 }
 
 .dashboard-page .personnel-placeholder-card {
-  max-width: 760px;
+  max-width: 960px;
   margin: 1rem auto 0;
   padding: 2rem;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.12);
@@ -265,6 +265,252 @@
   font-size: 0.85rem;
 }
 
+/* Minimal order queue card */
+.dashboard-page .order-queue {
+  max-width: 960px;
+  margin: 1.5rem auto 0;
+  padding: 1.75rem;
+  border-radius: 10px;
+  border: 1px solid #023a4a;
+  background-color: #ffffff;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.12);
+  color: #1f2937;
+  line-height: 1.5;
+}
+
+.dashboard-page .order-queue-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.dashboard-page .order-queue-header .dashboard-eyebrow {
+  margin-bottom: 0.1rem;
+}
+
+.dashboard-page .order-queue-header h2 {
+  margin: 0;
+  color: #023a4a;
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.dashboard-page .order-queue-count {
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  background-color: #e4f3ef;
+  color: #056174;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.dashboard-page .order-queue-empty {
+  margin: 0;
+  padding: 1rem;
+  border-radius: 8px;
+  background-color: #f4f7f6;
+  color: #56606b;
+  font-size: 0.92rem;
+}
+
+.dashboard-page .order-queue-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.dashboard-page .queue-order {
+  padding: 1rem;
+  border-radius: 8px;
+  border: 1px solid #d6e2df;
+  background-color: #f9fbfa;
+}
+
+.dashboard-page .queue-order-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.65rem;
+}
+
+.dashboard-page .queue-order-head > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+}
+
+.dashboard-page .queue-order-id {
+  color: #023a4a;
+  font-size: 1.05rem;
+}
+
+.dashboard-page .queue-order-date {
+  color: #6a6a6a;
+  font-size: 0.8rem;
+}
+
+.dashboard-page .queue-status {
+  display: inline-block;
+  padding: 0.12rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.dashboard-page .queue-status.status-pending {
+  border-color: #9ccbd4;
+  background-color: #e8f6f9;
+  color: #00546b;
+}
+
+.dashboard-page .queue-status.status-to-ship {
+  border-color: #e0bd6a;
+  background-color: #fff4d6;
+  color: #7a5200;
+}
+
+.dashboard-page .queue-status.status-delivered {
+  border-color: #8fc9aa;
+  background-color: #e3f6ec;
+  color: #146c43;
+}
+
+.dashboard-page .queue-status.status-declined {
+  border-color: #e3a0a7;
+  background-color: #fde8ea;
+  color: #a61e2a;
+}
+
+.dashboard-page .queue-order-customer {
+  margin-bottom: 0.65rem;
+  color: #374151;
+  font-size: 0.88rem;
+}
+
+.dashboard-page .queue-order-customer p {
+  margin: 0.15rem 0;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-page .queue-items {
+  list-style: none;
+  margin: 0 0 0.65rem;
+  padding: 0.55rem 0;
+  border-top: 1px solid #d6e2df;
+  border-bottom: 1px solid #d6e2df;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.88rem;
+}
+
+.dashboard-page .queue-items li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.dashboard-page .queue-totals {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.86rem;
+}
+
+.dashboard-page .queue-totals > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.dashboard-page .queue-totals dt {
+  font-weight: 500;
+  color: #56606b;
+}
+
+.dashboard-page .queue-totals dd {
+  margin: 0;
+}
+
+.dashboard-page .queue-totals .queue-total-row {
+  margin-top: 0.15rem;
+  padding-top: 0.3rem;
+  border-top: 1px dashed #d6e2df;
+  color: #023a4a;
+  font-weight: 700;
+}
+
+.dashboard-page .queue-payment {
+  margin: 0.5rem 0 0;
+  color: #56606b;
+  font-size: 0.84rem;
+}
+
+.dashboard-page .queue-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+
+.dashboard-page .btn-queue-primary,
+.dashboard-page .btn-queue-decline {
+  padding: 0.45rem 0.95rem;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.dashboard-page .btn-queue-primary {
+  border: 1px solid #2d8d79;
+  background-color: #2d8d79;
+  color: #ffffff;
+}
+
+.dashboard-page .btn-queue-primary:hover {
+  border-color: #23715f;
+  background-color: #23715f;
+}
+
+.dashboard-page .btn-queue-decline {
+  border: 1px solid #dc3545;
+  background-color: #ffffff;
+  color: #b02a37;
+}
+
+.dashboard-page .btn-queue-decline:hover {
+  background-color: #dc3545;
+  color: #ffffff;
+}
+
+.dashboard-page .btn-queue-primary:focus-visible,
+.dashboard-page .btn-queue-decline:focus-visible {
+  outline: 2px solid #17e6e6;
+  outline-offset: 2px;
+}
+
 @media (max-width: 860px) {
   .dashboard-page .personnel-shell {
     flex-direction: column;
@@ -290,7 +536,8 @@
     padding: 1.25rem;
   }
 
-  .dashboard-page .personnel-placeholder-card {
+  .dashboard-page .personnel-placeholder-card,
+  .dashboard-page .order-queue {
     padding: 1.5rem;
   }
 }

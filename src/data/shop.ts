@@ -3,6 +3,7 @@ import type {
   CartLine,
   Order,
   OrderItem,
+  OrderStatus,
   PaymentMethod,
   Product,
 } from '../types/entities';
@@ -10,6 +11,21 @@ import { getCollection, saveCollection } from './db';
 import { INITIAL_PRODUCTS, ensureSeedData } from './seed';
 
 export const DELIVERY_FEE = 50;
+export const ORDER_STATUSES: readonly OrderStatus[] = [
+  'Pending',
+  'To Ship',
+  'Delivered',
+  'Declined',
+];
+
+const ALLOWED_STATUS_TRANSITIONS: Readonly<
+  Record<OrderStatus, readonly OrderStatus[]>
+> = {
+  Pending: ['To Ship', 'Declined'],
+  'To Ship': ['Delivered'],
+  Delivered: [],
+  Declined: [],
+};
 
 export type PlaceOrderInput = {
   customerName: string;
@@ -27,8 +43,28 @@ export type PlaceOrderResult =
   | { ok: true; order: Order; products: Product[] }
   | { ok: false; reason: 'empty-cart' | 'invalid-item' | 'storage-error' };
 
+export type UpdateOrderStatusResult =
+  | { ok: true; order: Order; orders: Order[]; products: Product[] }
+  | { ok: false; reason: 'not-found' | 'invalid-transition' | 'storage-error' };
+
 export function formatPeso(amount: number): string {
   return `₱${amount.toLocaleString('en-US')}`;
+}
+
+export function formatPaymentMethod(method: PaymentMethod): string {
+  return method === 'GCash' ? 'GCash (demo only)' : method;
+}
+
+export function formatOrderDate(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return date.toLocaleString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -66,6 +102,13 @@ function isOrderItem(value: unknown): value is OrderItem {
   );
 }
 
+function isOrderStatus(value: unknown): value is OrderStatus {
+  return (
+    typeof value === 'string' &&
+    (ORDER_STATUSES as readonly string[]).includes(value)
+  );
+}
+
 function isOrder(value: unknown): value is Order {
   if (!isRecord(value)) return false;
   return (
@@ -81,7 +124,7 @@ function isOrder(value: unknown): value is Order {
     typeof value.subtotal === 'number' &&
     typeof value.deliveryFee === 'number' &&
     typeof value.total === 'number' &&
-    value.status === 'Pending' &&
+    isOrderStatus(value.status) &&
     typeof value.createdAt === 'string'
   );
 }
@@ -189,6 +232,78 @@ export function removeFromCart(
 
 export function getOrders(): Order[] {
   return getCollection<unknown>('orders').filter(isOrder);
+}
+
+function compareOrdersNewestFirst(a: Order, b: Order): number {
+  const byDate = b.createdAt.localeCompare(a.createdAt);
+  return byDate !== 0 ? byDate : b.id.localeCompare(a.id);
+}
+
+/** All orders newest first for the Personnel queue. */
+export function getOrderQueue(): Order[] {
+  return getOrders().sort(compareOrdersNewestFirst);
+}
+
+/** Orders belonging to one customer email, newest first. */
+export function getCustomerOrders(customerEmail: string): Order[] {
+  const normalized = customerEmail.trim().toLowerCase();
+  return getOrders()
+    .filter((order) => order.customerEmail.trim().toLowerCase() === normalized)
+    .sort(compareOrdersNewestFirst);
+}
+
+/**
+ * Moves an order through Pending -> To Ship -> Delivered, or declines a
+ * Pending order and restores its stock once. Persists with rollback.
+ */
+export function updateOrderStatus(
+  orderId: string,
+  nextStatus: OrderStatus,
+): UpdateOrderStatusResult {
+  const orders = getOrders();
+  const current = orders.find((order) => order.id === orderId);
+  if (!current) return { ok: false, reason: 'not-found' };
+
+  if (!ALLOWED_STATUS_TRANSITIONS[current.status].includes(nextStatus)) {
+    return { ok: false, reason: 'invalid-transition' };
+  }
+
+  const nextOrder: Order = { ...current, status: nextStatus };
+  const nextOrders = orders.map((order) =>
+    order.id === orderId ? nextOrder : order,
+  );
+  const previousProducts = getProducts();
+  const declined = nextStatus === 'Declined';
+  const orderedQuantities = new Map(
+    current.items.map((item) => [item.productId, item.quantity]),
+  );
+  const nextProducts = declined
+    ? previousProducts.map((product) => {
+        const restored = orderedQuantities.get(product.id) ?? 0;
+        return restored > 0
+          ? { ...product, stock: product.stock + restored }
+          : { ...product };
+      })
+    : previousProducts.map((product) => ({ ...product }));
+
+  const restore = (collection: string, records: readonly unknown[]) => {
+    try {
+      saveCollection(collection, [...records]);
+    } catch {
+      // Best-effort rollback when a multi-key write fails partway.
+    }
+  };
+
+  try {
+    saveCollection('orders', nextOrders);
+    if (declined) saveCollection('products', nextProducts);
+  } catch {
+    restore('orders', orders);
+    if (declined) restore('products', previousProducts);
+    return { ok: false, reason: 'storage-error' };
+  }
+
+  return { ok: true, order: nextOrder, orders: nextOrders, products: nextProducts };
 }
 
 export function placeOrder(input: PlaceOrderInput): PlaceOrderResult {

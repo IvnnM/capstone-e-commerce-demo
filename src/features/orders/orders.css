@@ -1,0 +1,296 @@
+/* Customer My Orders page, reusing the storefront theme. */
+
+.orders-page .orders-main {
+  padding: 2rem 0 4rem;
+}
+
+.orders-page .orders-header {
+  max-width: 720px;
+  margin-bottom: 1.75rem;
+}
+
+.orders-page .orders-header h1 {
+  margin: 0 0 0.75rem;
+  color: #ffffff;
+  font-size: 2.6rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.orders-page .orders-copy {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+.orders-page .orders-empty {
+  max-width: 620px;
+  margin: 1rem auto 0;
+  padding: 2.25rem;
+  border-radius: 16px;
+  background-color: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(23, 230, 230, 0.28);
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: #ffffff;
+  text-align: center;
+}
+
+.orders-page .orders-empty-icon {
+  display: block;
+  margin-bottom: 0.65rem;
+  color: #17e6e6;
+  font-size: 2.6rem;
+  line-height: 1;
+}
+
+.orders-page .orders-empty h2 {
+  margin: 0 0 0.6rem;
+  font-size: 1.55rem;
+  font-weight: 700;
+}
+
+.orders-page .orders-empty p {
+  margin: 0 0 1.25rem;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.orders-page .orders-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-width: 960px;
+}
+
+.orders-page .order-card {
+  overflow: hidden;
+  border-radius: 14px;
+  background-color: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(23, 230, 230, 0.28);
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: #ffffff;
+}
+
+.orders-page .order-card-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 1.1rem 1.25rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.orders-page .order-card-summary::-webkit-details-marker {
+  display: none;
+}
+
+.orders-page .order-card-summary:focus-visible {
+  outline: 2px solid #17e6e6;
+  outline-offset: -3px;
+  border-radius: 14px;
+}
+
+.orders-page .order-summary-id {
+  font-size: 1.08rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.orders-page .order-summary-date {
+  flex: 1;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.85rem;
+}
+
+.orders-page .order-status {
+  display: inline-block;
+  padding: 0.12rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.orders-page .order-status.status-pending {
+  border-color: rgba(23, 230, 230, 0.55);
+  background-color: rgba(23, 230, 230, 0.16);
+  color: #17e6e6;
+}
+
+.orders-page .order-status.status-to-ship {
+  border-color: rgba(255, 209, 102, 0.6);
+  background-color: rgba(255, 209, 102, 0.14);
+  color: #ffd166;
+}
+
+.orders-page .order-status.status-delivered {
+  border-color: rgba(125, 245, 196, 0.55);
+  background-color: rgba(125, 245, 196, 0.14);
+  color: #7df5c4;
+}
+
+.orders-page .order-status.status-declined {
+  border-color: rgba(255, 155, 155, 0.55);
+  background-color: rgba(255, 155, 155, 0.14);
+  color: #ff9b9b;
+}
+
+.orders-page .order-summary-total {
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: #17e6e6;
+  white-space: nowrap;
+}
+
+.orders-page .order-summary-chevron {
+  color: rgba(255, 255, 255, 0.75);
+  transition: transform 0.2s ease;
+}
+
+.orders-page .order-card[open] .order-summary-chevron {
+  transform: rotate(180deg);
+}
+
+.orders-page .order-card-body {
+  padding: 1rem 1.25rem 1.35rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.orders-page .order-progress {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.orders-page .order-progress-step {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.35rem;
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.orders-page .order-progress-dot {
+  display: block;
+  height: 4px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.orders-page .order-progress-step.is-done {
+  color: #7df5c4;
+}
+
+.orders-page .order-progress-step.is-done .order-progress-dot {
+  background-color: #7df5c4;
+}
+
+.orders-page .order-progress-step.is-current {
+  color: #17e6e6;
+}
+
+.orders-page .order-progress-step.is-current .order-progress-dot {
+  background-color: #17e6e6;
+  box-shadow: 0 0 0 3px rgba(23, 230, 230, 0.2);
+}
+
+.orders-page .order-declined-note {
+  margin: 0 0 1rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 155, 155, 0.4);
+  background-color: rgba(255, 155, 155, 0.1);
+  color: #ffc9c9;
+  font-size: 0.9rem;
+}
+
+.orders-page .order-section-title {
+  margin: 0 0 0.6rem;
+  color: #17e6e6;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.orders-page .order-items {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.orders-page .order-items li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 0.93rem;
+}
+
+.orders-page .order-totals {
+  margin: 0;
+  padding-top: 0.85rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.orders-page .order-totals > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.9rem;
+}
+
+.orders-page .order-totals dt {
+  font-weight: 500;
+}
+
+.orders-page .order-totals dd {
+  margin: 0;
+}
+
+.orders-page .order-totals .order-total-row {
+  padding-top: 0.45rem;
+  color: #ffffff;
+  font-size: 1.02rem;
+  font-weight: 700;
+}
+
+.orders-page .order-delivery-details {
+  margin-top: 1rem;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 0.9rem;
+}
+
+.orders-page .order-delivery-details p {
+  margin: 0.25rem 0;
+}
+
+@media (max-width: 767.98px) {
+  .orders-page .orders-header h1 {
+    font-size: 2.1rem;
+  }
+
+  .orders-page .orders-empty {
+    padding: 1.5rem;
+  }
+}

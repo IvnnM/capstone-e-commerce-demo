@@ -1,9 +1,8 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext';
-import { LogoutDialog } from '../../components/LogoutDialog';
+import { CustomerNavbar } from '../../components/CustomerNavbar';
 import { Modal } from '../../components/Modal';
-import { RoleSwitch } from '../../components/RoleSwitch';
 import {
   addToCart,
   formatPeso,
@@ -28,11 +27,11 @@ const CART_SAVE_ERROR = 'Your cart could not be saved in this browser.';
  * confirm, wipe demo data, restore seed, sign out, land on guest /shop.
  */
 export default function ShopPage() {
-  const { session, logout } = useAuth();
+  const { session } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [products, setProducts] = useState<Product[]>(() => getProducts());
   const [cart, setCart] = useState(() => getCart());
-  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [quantity, setQuantity] = useState(1);
   const [showCart, setShowCart] = useState(false);
@@ -50,14 +49,12 @@ export default function ShopPage() {
     ? Math.max(0, selectedProduct.stock - selectedProductInCart)
     : 0;
 
-  const closeLogoutConfirm = () => setShowLogoutConfirm(false);
-  const confirmLogout = () => {
-    setShowLogoutConfirm(false);
-    logout();
+  const handleAfterLogout = () => {
     setCart([]);
     setProducts(getProducts());
     setNotice(null);
-    navigate('/shop', { replace: true });
+    setSelectedProduct(null);
+    setShowCart(false);
   };
 
   const openProduct = (product: Product) => {
@@ -133,83 +130,23 @@ export default function ShopPage() {
     navigate('/checkout');
   };
 
+  useEffect(() => {
+    const routeState = location.state as { openCart?: boolean } | null;
+    if (!routeState?.openCart) return;
+    setShowCart(true);
+    setCartError(null);
+    setNotice(null);
+    navigate(location.pathname, { replace: true, state: null });
+  }, [location.pathname, location.state, navigate]);
+
   return (
     <div className="shop-page">
-      <nav
-        className="custom-navbar navbar navbar-expand-md navbar-dark fixed-top"
-        aria-label="Customer storefront"
-      >
-        <div className="container">
-          <Link className="navbar-brand" to="/shop">
-            DKAT Store<span>.</span>
-          </Link>
-
-          <ul className="custom-navbar-cta navbar-nav ms-auto mb-0 align-items-center">
-            <li className="nav-item">
-              <button
-                type="button"
-                className="btn-shop-cart"
-                onClick={openCart}
-                data-testid="cart-button"
-              >
-                <i className="bi bi-cart3 me-1" aria-hidden="true" />
-                My Cart
-                <span className="cart-badge" data-testid="cart-count">
-                  {cartCount}
-                </span>
-              </button>
-            </li>
-            {session ? (
-              <>
-                <li className="nav-item">
-                  <span
-                    className="signed-in-identity"
-                    data-testid="signed-in-user"
-                  >
-                    <i
-                      className="bi bi-person-circle me-1"
-                      aria-hidden="true"
-                    />
-                    <span>{session.name}</span>
-                    <span className="identity-role">{session.role}</span>
-                  </span>
-                </li>
-                <li className="nav-item">
-                  <RoleSwitch />
-                </li>
-                <li className="nav-item">
-                  <button
-                    type="button"
-                    className="btn-shop-logout"
-                    onClick={() => setShowLogoutConfirm(true)}
-                    data-testid="logout"
-                  >
-                    <i
-                      className="bi bi-box-arrow-right me-1"
-                      aria-hidden="true"
-                    />
-                    Logout
-                  </button>
-                </li>
-              </>
-            ) : (
-              <li className="nav-item">
-                <Link
-                  className="btn-shop-login"
-                  to="/login"
-                  data-testid="shop-login"
-                >
-                  <i
-                    className="bi bi-box-arrow-in-right me-1"
-                    aria-hidden="true"
-                  />
-                  Login
-                </Link>
-              </li>
-            )}
-          </ul>
-        </div>
-      </nav>
+      <CustomerNavbar
+        ariaLabel="Customer storefront"
+        cartCount={cartCount}
+        onOpenCart={openCart}
+        onAfterLogout={handleAfterLogout}
+      />
 
       <main className="shop-main">
         <div className="container">
@@ -487,9 +424,6 @@ export default function ShopPage() {
         </Modal>
       ) : null}
 
-      {showLogoutConfirm ? (
-        <LogoutDialog onCancel={closeLogoutConfirm} onConfirm={confirmLogout} />
-      ) : null}
     </div>
   );
 }

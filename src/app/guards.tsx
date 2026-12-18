@@ -31,15 +31,35 @@ export function ShopGate({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
-/** Checkout requires a Customer; guests return here after login. */
-export function RequireCheckout({ children }: { children: ReactNode }) {
+/** Signed-in Customer screens; guests return here after login. */
+function RequireCustomer({
+  next,
+  children,
+}: {
+  next: '/checkout' | '/orders';
+  children: ReactNode;
+}) {
   const { session } = useAuth();
 
-  if (!session) return <Navigate to="/login?next=%2Fcheckout" replace />;
+  if (!session) {
+    return (
+      <Navigate to={`/login?next=${encodeURIComponent(next)}`} replace />
+    );
+  }
   if (session.role !== 'Customer') {
     return <Navigate to={homeForRole(session.role)} replace />;
   }
   return <>{children}</>;
+}
+
+/** Checkout requires a Customer; guests return here after login. */
+export function RequireCheckout({ children }: { children: ReactNode }) {
+  return <RequireCustomer next="/checkout">{children}</RequireCustomer>;
+}
+
+/** Customer order history; guests return here after login. */
+export function RequireOrders({ children }: { children: ReactNode }) {
+  return <RequireCustomer next="/orders">{children}</RequireCustomer>;
 }
 
 /** Keeps signed-in users away from the login form. */

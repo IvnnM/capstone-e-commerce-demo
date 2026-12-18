@@ -3,11 +3,13 @@ import { AuthProvider } from '../auth/AuthContext';
 import CheckoutPage from '../features/checkout/CheckoutPage';
 import DashboardPage from '../features/dashboard/DashboardPage';
 import LoginPage from '../features/login/LoginPage';
+import OrdersPage from '../features/orders/OrdersPage';
 import ShopPage from '../features/shop/ShopPage';
 import {
   LandingGate,
   RedirectIfAuthed,
   RequireCheckout,
+  RequireOrders,
   RequireRole,
   ShopGate,
 } from './guards';
@@ -41,6 +43,14 @@ export default function App() {
               <RequireCheckout>
                 <CheckoutPage />
               </RequireCheckout>
+            }
+          />
+          <Route
+            path="/orders"
+            element={
+              <RequireOrders>
+                <OrdersPage />
+              </RequireOrders>
             }
           />
           <Route

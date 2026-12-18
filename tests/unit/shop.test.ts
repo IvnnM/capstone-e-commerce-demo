@@ -3,17 +3,23 @@ import { getCollection, saveCollection } from '../../src/data/db';
 import { INITIAL_PRODUCTS } from '../../src/data/seed';
 import {
   DELIVERY_FEE,
+  ORDER_STATUSES,
   addToCart,
+  formatOrderDate,
+  formatPaymentMethod,
   getCart,
   getCartCount,
   getCartLines,
   getCartSubtotal,
+  getCustomerOrders,
+  getOrderQueue,
   getOrders,
   getProducts,
   placeOrder,
   removeFromCart,
   saveCart,
   updateCartQuantity,
+  updateOrderStatus,
 } from '../../src/data/shop';
 import { MemoryStorage, installMemoryStorage, installStorage } from './helpers';
 import type { CartItem, Product } from '../../src/types/entities';
@@ -270,5 +276,184 @@ describe('placeOrder', () => {
     saveCollection('orders', [{ id: 'bad' }, 'nope']);
 
     expect(getOrders()).toEqual([]);
+  });
+});
+
+describe('order history and delivery status', () => {
+  function placeTestOrder(
+    overrides: { productId?: string; quantity?: number; now?: Date; email?: string } = {},
+  ) {
+    const products = getProducts();
+    const result = placeOrder({
+      ...baseOrderInput(products, [
+        {
+          productId: overrides.productId ?? 'dry-acid-5kg',
+          quantity: overrides.quantity ?? 1,
+        },
+      ]),
+      ...(overrides.email ? { customerEmail: overrides.email } : {}),
+      ...(overrides.now ? { now: overrides.now } : {}),
+    });
+    if (!result.ok) throw new Error(`Order failed: ${result.reason}`);
+    return result.order;
+  }
+
+  it('lists queue and customer orders newest first and filters by email', () => {
+    placeTestOrder({
+      productId: 'dry-acid-5kg',
+      now: new Date('2026-12-19T08:00:00.000Z'),
+    });
+    placeTestOrder({
+      productId: 'fujichlon',
+      now: new Date('2026-12-19T10:00:00.000Z'),
+    });
+    placeTestOrder({
+      email: 'other@demo.example',
+      now: new Date('2026-12-19T09:00:00.000Z'),
+    });
+
+    expect(getOrderQueue().map((order) => order.id)).toEqual([
+      'ORD-0002',
+      'ORD-0003',
+      'ORD-0001',
+    ]);
+    expect(
+      getCustomerOrders('  CUSTOMER@DEMO.EXAMPLE ').map((order) => order.id),
+    ).toEqual(['ORD-0002', 'ORD-0001']);
+    expect(getCustomerOrders('missing@demo.example')).toEqual([]);
+  });
+
+  it('moves Pending -> To Ship -> Delivered without changing stock', () => {
+    placeTestOrder({ quantity: 2 });
+    expect(requireProduct(getProducts(), 'dry-acid-5kg').stock).toBe(18);
+
+    const toShip = updateOrderStatus('ORD-0001', 'To Ship');
+    expect(toShip.ok).toBe(true);
+    if (!toShip.ok) return;
+    expect(toShip.order.status).toBe('To Ship');
+    expect(requireProduct(toShip.products, 'dry-acid-5kg').stock).toBe(18);
+    expect(getOrders().find((order) => order.id === 'ORD-0001')?.status).toBe(
+      'To Ship',
+    );
+
+    const delivered = updateOrderStatus('ORD-0001', 'Delivered');
+    expect(delivered.ok).toBe(true);
+    if (!delivered.ok) return;
+    expect(delivered.order.status).toBe('Delivered');
+    expect(requireProduct(getProducts(), 'dry-acid-5kg').stock).toBe(18);
+    expect(getOrders().find((order) => order.id === 'ORD-0001')?.status).toBe(
+      'Delivered',
+    );
+  });
+
+  it('declines a Pending order once and restores its stock', () => {
+    const products = getProducts();
+    const placed = placeOrder(
+      baseOrderInput(products, [
+        { productId: 'dry-acid-5kg', quantity: 2 },
+        { productId: 'fujichlon', quantity: 1 },
+      ]),
+    );
+    expect(placed.ok).toBe(true);
+    expect(requireProduct(getProducts(), 'dry-acid-5kg').stock).toBe(18);
+    expect(requireProduct(getProducts(), 'fujichlon').stock).toBe(14);
+
+    const declined = updateOrderStatus('ORD-0001', 'Declined');
+    expect(declined.ok).toBe(true);
+    if (!declined.ok) return;
+    expect(declined.order.status).toBe('Declined');
+    expect(requireProduct(declined.products, 'dry-acid-5kg').stock).toBe(20);
+    expect(requireProduct(declined.products, 'fujichlon').stock).toBe(15);
+    expect(requireProduct(getProducts(), 'dry-acid-5kg').stock).toBe(20);
+    expect(requireProduct(getProducts(), 'fujichlon').stock).toBe(15);
+    expect(getOrders().find((order) => order.id === 'ORD-0001')?.status).toBe(
+      'Declined',
+    );
+
+    expect(updateOrderStatus('ORD-0001', 'Declined')).toEqual({
+      ok: false,
+      reason: 'invalid-transition',
+    });
+    expect(updateOrderStatus('ORD-0001', 'To Ship')).toEqual({
+      ok: false,
+      reason: 'invalid-transition',
+    });
+    expect(requireProduct(getProducts(), 'dry-acid-5kg').stock).toBe(20);
+  });
+
+  it('rejects unknown orders and invalid status jumps', () => {
+    placeTestOrder();
+
+    expect(updateOrderStatus('ORD-9999', 'To Ship')).toEqual({
+      ok: false,
+      reason: 'not-found',
+    });
+    expect(updateOrderStatus('ORD-0001', 'Delivered')).toEqual({
+      ok: false,
+      reason: 'invalid-transition',
+    });
+    expect(updateOrderStatus('ORD-0001', 'Pending')).toEqual({
+      ok: false,
+      reason: 'invalid-transition',
+    });
+
+    expect(updateOrderStatus('ORD-0001', 'To Ship').ok).toBe(true);
+    expect(updateOrderStatus('ORD-0001', 'Declined')).toEqual({
+      ok: false,
+      reason: 'invalid-transition',
+    });
+    expect(updateOrderStatus('ORD-0001', 'Pending')).toEqual({
+      ok: false,
+      reason: 'invalid-transition',
+    });
+    expect(requireProduct(getProducts(), 'dry-acid-5kg').stock).toBe(19);
+  });
+
+  it('rolls back status and stock writes when storage fails', () => {
+    placeTestOrder({ quantity: 2 });
+    const originalSetItem = storage.setItem.bind(storage);
+    storage.setItem = (key: string, value: string) => {
+      if (key === 'cec:v1:products') throw new Error('quota exceeded');
+      originalSetItem(key, value);
+    };
+
+    expect(updateOrderStatus('ORD-0001', 'Declined')).toEqual({
+      ok: false,
+      reason: 'storage-error',
+    });
+    expect(getOrders().find((order) => order.id === 'ORD-0001')?.status).toBe(
+      'Pending',
+    );
+    expect(requireProduct(getProducts(), 'dry-acid-5kg').stock).toBe(18);
+
+    storage.setItem = (key: string, value: string) => {
+      if (key === 'cec:v1:orders') throw new Error('quota exceeded');
+      originalSetItem(key, value);
+    };
+    expect(updateOrderStatus('ORD-0001', 'To Ship')).toEqual({
+      ok: false,
+      reason: 'storage-error',
+    });
+    expect(getOrders().find((order) => order.id === 'ORD-0001')?.status).toBe(
+      'Pending',
+    );
+  });
+
+  it('accepts all order statuses, rejects unknown ones, and formats helpers', () => {
+    placeTestOrder();
+    const order = getOrders().find((candidate) => candidate.id === 'ORD-0001');
+    if (!order) throw new Error('Missing seeded order');
+
+    for (const status of ORDER_STATUSES) {
+      saveCollection('orders', [{ ...order, status }]);
+      expect(getOrders()).toHaveLength(1);
+    }
+    saveCollection('orders', [{ ...order, status: 'On Hold' }]);
+    expect(getOrders()).toEqual([]);
+
+    expect(formatPaymentMethod('GCash')).toBe('GCash (demo only)');
+    expect(formatPaymentMethod('Cash on Delivery')).toBe('Cash on Delivery');
+    expect(formatOrderDate('not-a-date')).toBe('not-a-date');
+    expect(formatOrderDate('2026-12-19T08:00:00.000Z')).toContain('2026');
   });
 });

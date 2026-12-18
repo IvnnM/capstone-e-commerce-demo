@@ -38,6 +38,8 @@ export interface CartLine {
 
 export type PaymentMethod = 'Cash on Delivery' | 'GCash';
 
+export type OrderStatus = 'Pending' | 'To Ship' | 'Delivered' | 'Declined';
+
 export interface OrderItem {
   productId: string;
   name: string;
@@ -59,6 +61,6 @@ export interface Order {
   subtotal: number;
   deliveryFee: number;
   total: number;
-  status: 'Pending';
+  status: OrderStatus;
   createdAt: string;
 }

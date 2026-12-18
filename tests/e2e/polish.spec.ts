@@ -55,6 +55,10 @@ test.describe('Accessibility sweep', () => {
     await page.keyboard.press('Tab');
     await expect(page.locator('.shop-page .navbar-brand')).toBeFocused();
     await page.keyboard.press('Tab');
+    await expect(page.getByTestId('shop-link')).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.getByTestId('my-orders-link')).toBeFocused();
+    await page.keyboard.press('Tab');
     await expect(page.getByTestId('cart-button')).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(page.getByTestId('role-switch')).toBeFocused();

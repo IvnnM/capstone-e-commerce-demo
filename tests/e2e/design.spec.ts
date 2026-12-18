@@ -144,7 +144,15 @@ test.describe('US5 — recognizable CAPSTONE design', () => {
     await expect(page.getByTestId('logout')).toBeVisible();
 
     await expect(navbar.getByText('Home', { exact: true })).toHaveCount(0);
-    await expect(navbar.getByText('Shop', { exact: true })).toHaveCount(0);
+    const shopLink = page.getByTestId('shop-link');
+    await expect(shopLink).toBeVisible();
+    await expect(shopLink).toHaveText('Shop');
+    await expect(shopLink).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByTestId('my-orders-link')).toBeVisible();
+    await expect(page.getByTestId('my-orders-link')).not.toHaveAttribute(
+      'aria-current',
+      'page',
+    );
     await expect(page.getByTestId('cart-button')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Shop', level: 1 })).toBeVisible();
     await expect(page.getByTestId('product-grid')).toBeVisible();

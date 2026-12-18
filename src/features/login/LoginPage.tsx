@@ -12,8 +12,11 @@ export default function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const requestedNext = searchParams.get('next');
   const destination =
-    searchParams.get('next') === '/checkout' ? '/checkout' : '/shop';
+    requestedNext === '/checkout' || requestedNext === '/orders'
+      ? requestedNext
+      : '/shop';
   const [email, setEmail] = useState(DEMO_ACCOUNT.email);
   const [password, setPassword] = useState(DEMO_ACCOUNT.password);
   const [showPassword, setShowPassword] = useState(false);
