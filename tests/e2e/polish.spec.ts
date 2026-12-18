@@ -17,13 +17,12 @@ test.describe('Accessibility sweep', () => {
       page.evaluate(() => document.activeElement?.getAttribute('data-testid') ?? null);
 
     const order: Array<string | null> = [];
-    for (let index = 0; index < 6; index += 1) {
+    for (let index = 0; index < 5; index += 1) {
       await page.keyboard.press('Tab');
       order.push(await activeTestId());
     }
     expect(order).toEqual([
       'login-back',
-      'login-role',
       'login-email',
       'login-password',
       'login-toggle-password',
@@ -55,6 +54,8 @@ test.describe('Accessibility sweep', () => {
 
     await page.keyboard.press('Tab');
     await expect(page.locator('.shop-page .navbar-brand')).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.getByTestId('cart-button')).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(page.getByTestId('role-switch')).toBeFocused();
     await page.keyboard.press('Tab');
@@ -131,7 +132,7 @@ test.describe('Resilience sweep', () => {
       };
     });
 
-    await fillLoginForm(page, CUSTOMER, { role: 'Customer' });
+    await fillLoginForm(page, CUSTOMER);
     await page.getByTestId('login-submit').click();
 
     const error = page.getByTestId('login-error');
@@ -145,7 +146,6 @@ test.describe('Resilience sweep', () => {
     // The filled form is preserved so the user can retry without retyping.
     await expect(page.getByTestId('login-email')).toHaveValue(CUSTOMER.email);
     await expect(page.getByTestId('login-password')).toHaveValue(CUSTOMER.password);
-    await expect(page.getByTestId('login-role')).toHaveValue(CUSTOMER.role);
 
     // Storage recovers: retrying the same form signs the user in normally.
     await page.evaluate(() => {

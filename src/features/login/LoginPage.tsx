@@ -1,25 +1,21 @@
 import { useRef, useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext';
-import {
-  DEMO_ACCOUNTS,
-  homeForRole,
-  isRole,
-  ROLE_OPTIONS,
-} from '../../auth/roles';
-import type { Role } from '../../types/entities';
+import { DEMO_ACCOUNT } from '../../auth/roles';
 import './login.css';
 
 const GENERIC_ERROR =
-  'Invalid credentials or role. Use one of the demo accounts listed below.';
+  'Invalid credentials. Use the demo account shown below.';
 const STORAGE_ERROR = 'Your session could not be saved in this browser.';
 
 export default function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
-  const [role, setRole] = useState<Role | ''>('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [searchParams] = useSearchParams();
+  const destination =
+    searchParams.get('next') === '/checkout' ? '/checkout' : '/shop';
+  const [email, setEmail] = useState(DEMO_ACCOUNT.email);
+  const [password, setPassword] = useState(DEMO_ACCOUNT.password);
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const submitLock = useRef(false);
@@ -28,25 +24,15 @@ export default function LoginPage() {
     event.preventDefault();
     if (submitLock.current) return;
 
-    if (!isRole(role)) {
-      setError(GENERIC_ERROR);
-      return;
-    }
-
     submitLock.current = true;
-    const result = login(email, password, role);
+    const result = login(email, password);
     if (result === 'ok') {
-      navigate(homeForRole(role), { replace: true });
+      navigate(destination, { replace: true });
       return;
     }
 
     submitLock.current = false;
     setError(result === 'storage-error' ? STORAGE_ERROR : GENERIC_ERROR);
-  };
-
-  const handleRoleInvalid = (event: FormEvent<HTMLSelectElement>) => {
-    event.preventDefault();
-    setError(GENERIC_ERROR);
   };
 
   const describedBy = error ? 'login-error' : undefined;
@@ -73,34 +59,6 @@ export default function LoginPage() {
         ) : null}
 
         <form onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label htmlFor="login-role">Role:</label>
-            <select
-              id="login-role"
-              name="role"
-              required
-              value={role}
-              onChange={(event) => {
-                const next = event.target.value;
-                setRole(isRole(next) ? next : '');
-                setError(null);
-              }}
-              onInvalid={handleRoleInvalid}
-              aria-invalid={error ? true : undefined}
-              aria-describedby={describedBy}
-              data-testid="login-role"
-            >
-              <option value="" disabled>
-                Select your role
-              </option>
-              {ROLE_OPTIONS.map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
-            </select>
-          </div>
-
           <div className="form-group">
             <label htmlFor="login-email">Email Address:</label>
             <input
@@ -171,24 +129,22 @@ export default function LoginPage() {
         aria-labelledby="demo-accounts-heading"
         data-testid="demo-accounts"
       >
-        <h3 id="demo-accounts-heading">Demo accounts</h3>
+        <h3 id="demo-accounts-heading">Demo account</h3>
         <p className="demo-accounts-hint">
-          Select the matching role, then sign in with one of these seeded demo
-          accounts.
+          Use this demo account to sign in as a Customer. Switch roles inside
+          the app.
         </p>
         <ul className="demo-account-list">
-          {DEMO_ACCOUNTS.map((account) => (
-            <li key={account.email}>
-              <span className="demo-account-role">{account.role}</span>
-              <span className="demo-account-identity">{account.name}</span>
-              <span className="demo-account-creds">
-                <code>{account.email}</code>
-                <span aria-hidden="true"> / </span>
-                <span className="visually-hidden"> password </span>
-                <code>{account.password}</code>
-              </span>
-            </li>
-          ))}
+          <li>
+            <span className="demo-account-role">{DEMO_ACCOUNT.role}</span>
+            <span className="demo-account-identity">{DEMO_ACCOUNT.name}</span>
+            <span className="demo-account-creds">
+              <code>{DEMO_ACCOUNT.email}</code>
+              <span aria-hidden="true"> / </span>
+              <span className="visually-hidden"> password </span>
+              <code>{DEMO_ACCOUNT.password}</code>
+            </span>
+          </li>
         </ul>
       </aside>
     </div>

@@ -14,14 +14,14 @@ import {
   setSession as persistSession,
 } from '../data/db';
 import { clearAllDrafts } from '../data/drafts';
-import { reseedInitialData } from '../data/seed';
+import { ensureSeedData, reseedInitialData } from '../data/seed';
 import type { LoginResult, Role, Session } from '../types/entities';
 
 interface AuthContextValue {
   session: Session | null;
   role: Role | null;
   isAuthenticated: boolean;
-  login: (email: string, password: string, role: Role | string) => LoginResult;
+  login: (email: string, password: string) => LoginResult;
   logout: () => void;
   switchRole: (role: Role) => void;
 }
@@ -29,11 +29,14 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [session, setSessionState] = useState<Session | null>(() => getSession());
+  const [session, setSessionState] = useState<Session | null>(() => {
+    ensureSeedData();
+    return getSession();
+  });
 
   const login = useCallback(
-    (email: string, password: string, role: Role | string): LoginResult => {
-      const account = authenticate(email, password, role);
+    (email: string, password: string): LoginResult => {
+      const account = authenticate(email, password);
       if (!account) return 'invalid';
 
       const nextSession = createSession(account);

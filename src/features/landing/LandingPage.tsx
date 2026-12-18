@@ -11,9 +11,9 @@ const PRODUCT_IMAGES = [
 ] as const;
 
 /**
- * Guest landing reproducing CAPSTONE's index.php: fixed DKAT navbar with
- * Staff Login, hero heading, supporting copy, View Website call to action,
- * and the 2x2 product image grid. Both buttons lead to the demo login.
+ * Guest landing reproducing CAPSTONE's index.php: fixed DKAT navbar, hero
+ * heading, supporting copy, View Website call to action that opens the guest
+ * storefront, and the 2x2 product image grid.
  */
 export default function LandingPage() {
   return (
@@ -23,13 +23,6 @@ export default function LandingPage() {
           <Link className="navbar-brand" to="/">
             DKAT Store<span>.</span>
           </Link>
-          <ul className="navbar-nav ms-auto align-items-center">
-            <li className="nav-item">
-              <Link className="btn btn-nav" to="/login" data-testid="staff-login">
-                Staff Login
-              </Link>
-            </li>
-          </ul>
         </div>
       </nav>
 
@@ -44,7 +37,7 @@ export default function LandingPage() {
                 We're here to help with your swimming pool. We supply Pool
                 chemicals and other Pool Products.
               </p>
-              <Link to="/login" className="btn-get-started" data-testid="landing-cta">
+              <Link to="/shop" className="btn-get-started" data-testid="landing-cta">
                 View Website
                 <i className="bi bi-arrow-right ms-2" aria-hidden="true" />
               </Link>

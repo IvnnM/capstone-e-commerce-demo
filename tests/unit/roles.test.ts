@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  DEMO_ACCOUNTS,
+  DEMO_ACCOUNT,
   getLandingRoute,
   homeForRole,
   isRole,
@@ -10,22 +10,13 @@ import {
 import type { Session } from '../../src/types/entities';
 
 describe('demo accounts and roles', () => {
-  it('exposes exactly the two seeded demo accounts', () => {
-    expect(DEMO_ACCOUNTS).toEqual([
-      {
-        name: 'Demo Customer',
-        email: 'customer@demo.example',
-        password: 'demo',
-        role: 'Customer',
-      },
-      {
-        name: 'Demo Personnel',
-        email: 'personnel@demo.example',
-        password: 'demo',
-        role: 'Personnel',
-      },
-    ]);
-    expect(DEMO_ACCOUNTS).toHaveLength(2);
+  it('exposes exactly one seeded demo account', () => {
+    expect(DEMO_ACCOUNT).toEqual({
+      name: 'Demo Customer',
+      email: 'customer@demo.example',
+      password: 'demo',
+      role: 'Customer',
+    });
   });
 
   it('offers Customer and Personnel as the only roles', () => {
@@ -44,7 +35,7 @@ describe('demo accounts and roles', () => {
     expect(homeForRole('Personnel')).toBe('/dashboard');
   });
 
-  it('lands signed-in users on their role home and guests on /login', () => {
+  it('lands signed-in users on their role home and guests on the public landing', () => {
     const customer: Session = {
       email: 'customer@demo.example',
       name: 'Demo Customer',
@@ -52,15 +43,13 @@ describe('demo accounts and roles', () => {
       loggedInAt: '2026-12-18T00:00:00.000Z',
     };
     const personnel: Session = {
-      email: 'personnel@demo.example',
-      name: 'Demo Personnel',
+      ...customer,
       role: 'Personnel',
-      loggedInAt: '2026-12-18T00:00:00.000Z',
     };
 
     expect(getLandingRoute(customer)).toBe('/shop');
     expect(getLandingRoute(personnel)).toBe('/dashboard');
-    expect(getLandingRoute(null)).toBe('/login');
-    expect(getLandingRoute(undefined)).toBe('/login');
+    expect(getLandingRoute(null)).toBe('/');
+    expect(getLandingRoute(undefined)).toBe('/');
   });
 });

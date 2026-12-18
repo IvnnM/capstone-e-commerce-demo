@@ -29,7 +29,7 @@ export default function DashboardPage() {
   const confirmLogout = () => {
     setShowLogoutConfirm(false);
     logout();
-    navigate('/login', { replace: true });
+    navigate('/shop', { replace: true });
   };
 
   return (

@@ -71,6 +71,7 @@ describe('localStorage persistence layer', () => {
     ['missing loggedInAt', JSON.stringify({ email: 'customer@demo.example', name: 'Demo Customer', role: 'Customer' })],
     ['unknown role', JSON.stringify(validSession({ role: 'Admin' as Session['role'] }))],
     ['unknown email', JSON.stringify(validSession({ email: 'stranger@example.com' }))],
+    ['former personnel email', JSON.stringify(validSession({ email: 'personnel@demo.example' }))],
     ['empty name', JSON.stringify(validSession({ name: '   ' }))],
     ['invalid timestamp', JSON.stringify(validSession({ loggedInAt: 'not-a-date' }))],
     ['non-string email', JSON.stringify({ ...validSession(), email: 42 })],
@@ -81,15 +82,11 @@ describe('localStorage persistence layer', () => {
     expect(storage.getItem('cec:v1:session')).toBeNull();
   });
 
-  it('accepts any known demo account identity and known role with a valid timestamp', () => {
-    const personnel = validSession({
-      email: 'personnel@demo.example',
-      name: 'Demo Personnel',
-      role: 'Personnel',
-    });
-    setSession(personnel);
+  it('accepts the demo account identity with any known active role and a valid timestamp', () => {
+    const switched = validSession({ role: 'Personnel' });
+    setSession(switched);
 
-    expect(getSession()).toEqual(personnel);
+    expect(getSession()).toEqual(switched);
   });
 
   it('surfaces storage write failures from setSession', () => {
@@ -219,12 +216,13 @@ describe('localStorage persistence layer', () => {
     expect(getDraft('b')).toBe('2');
   });
 
-  it('reseedInitialData runs safely and adds no stored keys for the current static seed', () => {
+  it('reseedInitialData restores seeded collections and leaves unrelated keys alone', () => {
     storage.setItem('other-app-key', 'keep-me');
 
-    expect(INITIAL_SEED).toEqual({});
+    expect(INITIAL_SEED.products).toBeDefined();
     expect(() => reseedInitialData()).not.toThrow();
-    expect(keysIn(storage)).toEqual(['other-app-key']);
+    expect(keysIn(storage)).toEqual(['other-app-key', 'cec:v1:products']);
+    expect(getCollection('products')).toHaveLength(6);
   });
 
   it('reseedInitialData tolerates unavailable storage', () => {

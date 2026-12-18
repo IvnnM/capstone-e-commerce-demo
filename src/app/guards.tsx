@@ -21,6 +21,27 @@ export function RequireRole({ role, children }: RequireRoleProps) {
   return <>{children}</>;
 }
 
+/** Public storefront for guests and Customers; Personnel go to dashboard. */
+export function ShopGate({ children }: { children: ReactNode }) {
+  const { session } = useAuth();
+
+  if (session && session.role !== 'Customer') {
+    return <Navigate to={homeForRole(session.role)} replace />;
+  }
+  return <>{children}</>;
+}
+
+/** Checkout requires a Customer; guests return here after login. */
+export function RequireCheckout({ children }: { children: ReactNode }) {
+  const { session } = useAuth();
+
+  if (!session) return <Navigate to="/login?next=%2Fcheckout" replace />;
+  if (session.role !== 'Customer') {
+    return <Navigate to={homeForRole(session.role)} replace />;
+  }
+  return <>{children}</>;
+}
+
 /** Keeps signed-in users away from the login form. */
 export function RedirectIfAuthed({ children }: { children: ReactNode }) {
   const { session } = useAuth();

@@ -1,11 +1,5 @@
 import { expect, test } from '@playwright/test';
-import {
-  computedStyle,
-  CUSTOMER,
-  gotoLogin,
-  PERSONNEL,
-  signIn,
-} from './helpers';
+import { computedStyle, CUSTOMER, gotoLogin, signIn } from './helpers';
 
 test.describe('US5 — recognizable CAPSTONE design', () => {
   test('login card matches the real CAPSTONE customer/personnel login styling', async ({
@@ -85,10 +79,7 @@ test.describe('US5 — recognizable CAPSTONE design', () => {
     expect(await computedStyle(brand, 'color')).toBe('rgb(255, 255, 255)');
     expect(await computedStyle(brand.locator('span'), 'color')).toBe('rgb(23, 230, 230)');
 
-    const staffLogin = page.getByTestId('staff-login');
-    expect(await computedStyle(staffLogin, 'background-color')).toBe('rgb(23, 230, 230)');
-    expect(await computedStyle(staffLogin, 'border-radius')).toBe('25px');
-    expect(await computedStyle(staffLogin, 'color')).toBe('rgb(0, 51, 102)');
+    await expect(page.getByTestId('staff-login')).toHaveCount(0);
 
     const heroTitle = page.locator('.hero-title');
     expect(await computedStyle(heroTitle, 'font-size')).toBe('56px');
@@ -121,7 +112,7 @@ test.describe('US5 — recognizable CAPSTONE design', () => {
     await expect(page.locator('script[src^="http"], link[href^="http"]')).toHaveCount(0);
   });
 
-  test('shop placeholder uses the real customer storefront chrome', async ({ page }) => {
+  test('shop catalog uses the real customer storefront chrome', async ({ page }) => {
     await signIn(page, CUSTOMER);
     await expect(page).toHaveURL(/#\/shop$/);
 
@@ -152,19 +143,20 @@ test.describe('US5 — recognizable CAPSTONE design', () => {
     await expect(page.getByTestId('role-switch')).toHaveValue('Customer');
     await expect(page.getByTestId('logout')).toBeVisible();
 
+    await expect(navbar.getByText('Home', { exact: true })).toHaveCount(0);
+    await expect(navbar.getByText('Shop', { exact: true })).toHaveCount(0);
+    await expect(page.getByTestId('cart-button')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Shop', level: 1 })).toBeVisible();
-    await expect(page.locator('.shop-placeholder-card')).toContainText(
-      'Signed in as Demo Customer (Customer)',
-    );
-    await expect(page.locator('.shop-placeholder-card')).toContainText(
-      'DKAT Store catalog, cart, and checkout arrive in a later slice',
-    );
+    await expect(page.getByTestId('product-grid')).toBeVisible();
+    await expect(page.locator('[data-testid^="product-card-"]')).toHaveCount(6);
+    await expect(page.locator('.shop-placeholder-card')).toHaveCount(0);
   });
 
   test('dashboard placeholder uses the real personnel page palette and layout', async ({
     page,
   }) => {
-    await signIn(page, PERSONNEL);
+    await signIn(page, CUSTOMER);
+    await page.getByTestId('role-switch').selectOption('Personnel');
     await expect(page).toHaveURL(/#\/dashboard$/);
 
     const dashboard = page.locator('.dashboard-page');
@@ -175,7 +167,7 @@ test.describe('US5 — recognizable CAPSTONE design', () => {
     const header = page.locator('.personnel-header');
     expect(await computedStyle(header, 'background-color')).toBe('rgb(0, 51, 102)');
     const welcome = page.getByRole('heading', {
-      name: 'Welcome, Demo Personnel!',
+      name: 'Welcome, Demo Customer!',
       level: 1,
     });
     await expect(welcome).toBeVisible();
@@ -189,7 +181,7 @@ test.describe('US5 — recognizable CAPSTONE design', () => {
     expect(await computedStyle(activeItem, 'color')).toBe('rgb(255, 255, 255)');
     expect(await computedStyle(activeItem, 'font-weight')).toBe('700');
 
-    await expect(page.getByTestId('signed-in-user')).toHaveText('Demo Personnel');
+    await expect(page.getByTestId('signed-in-user')).toHaveText('Demo Customer');
     await expect(page.locator('.profile-info .role')).toContainText('Personnel');
     await expect(page.getByTestId('role-switch')).toBeVisible();
     await expect(page.getByTestId('role-switch')).toHaveValue('Personnel');
@@ -200,7 +192,7 @@ test.describe('US5 — recognizable CAPSTONE design', () => {
     expect(await computedStyle(card, 'background-color')).toBe('rgb(255, 255, 255)');
     expect(await computedStyle(card, 'border-radius')).toBe('10px');
     await expect(page.getByRole('heading', { name: 'Dashboard', level: 2 })).toBeVisible();
-    await expect(card).toContainText('Signed in as Demo Personnel (Personnel)');
+    await expect(card).toContainText('Signed in as Demo Customer (Personnel)');
   });
 
   test('branding assets are bundled locally and served from the demo origin', async ({

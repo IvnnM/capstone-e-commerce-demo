@@ -14,10 +14,8 @@ export const PERSONNEL = {
   role: 'Personnel',
 } as const;
 
-export type DemoRole = 'Customer' | 'Personnel';
-
 export const GENERIC_LOGIN_ERROR =
-  'Invalid credentials or role. Use one of the demo accounts listed below.';
+  'Invalid credentials. Use the demo account shown below.';
 export const STORAGE_LOGIN_ERROR =
   'Your session could not be saved in this browser.';
 
@@ -27,7 +25,6 @@ export async function gotoLogin(page: Page): Promise<void> {
 }
 
 interface SignInOptions {
-  role?: DemoRole;
   email?: string;
   password?: string;
 }
@@ -37,20 +34,24 @@ export async function fillLoginForm(
   account: { email: string; password: string },
   options: SignInOptions = {},
 ): Promise<void> {
-  const role = options.role ?? 'Customer';
-  await page.getByTestId('login-role').selectOption(role);
   await page.getByTestId('login-email').fill(options.email ?? account.email);
   await page.getByTestId('login-password').fill(options.password ?? account.password);
 }
 
 export async function signIn(
   page: Page,
-  account: typeof CUSTOMER | typeof PERSONNEL,
+  account: typeof CUSTOMER | typeof PERSONNEL = CUSTOMER,
   options: SignInOptions = {},
 ): Promise<void> {
   await gotoLogin(page);
-  await fillLoginForm(page, account, { role: options.role ?? account.role, ...options });
+  await fillLoginForm(page, account, options);
   await page.getByTestId('login-submit').click();
+}
+
+export async function signInAsPersonnel(page: Page): Promise<void> {
+  await signIn(page, CUSTOMER);
+  await page.getByTestId('role-switch').selectOption('Personnel');
+  await expect(page).toHaveURL(/#\/dashboard$/);
 }
 
 export async function storageSnapshot(page: Page): Promise<Record<string, string | null>> {

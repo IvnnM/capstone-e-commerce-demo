@@ -1,5 +1,5 @@
 import type { Session } from '../types/entities';
-import { DEMO_ACCOUNTS, isRole } from '../auth/roles';
+import { DEMO_ACCOUNT, isRole } from '../auth/roles';
 
 export const STORAGE_PREFIX = 'cec:v1:';
 export const SESSION_KEY = `${STORAGE_PREFIX}session`;
@@ -53,10 +53,7 @@ function parseSessionValue(value: unknown): Session | null {
   if (name.trim().length === 0) return null;
 
   const normalizedEmail = email.trim().toLowerCase();
-  const knownAccount = DEMO_ACCOUNTS.some(
-    (account) => account.email === normalizedEmail,
-  );
-  if (!knownAccount) return null;
+  if (normalizedEmail !== DEMO_ACCOUNT.email) return null;
 
   const timestamp = Date.parse(loggedInAt);
   if (Number.isNaN(timestamp)) return null;
