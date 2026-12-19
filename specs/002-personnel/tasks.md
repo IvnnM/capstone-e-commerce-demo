@@ -151,7 +151,7 @@ story.
 - [x] T042 [P] Resilience & migration sweep: verify legacy product threshold normalization (5), legacy/partial order → `No map pin` + excluded from route, malformed storage records discarded, storage failures roll back products/orders/cart with clear errors, stale Mark Delivered/status transition rejected, logout reset from every `/dashboard/*` route leaves exactly 12 products + 12 orders and clears unrelated keys untouched; add unit/e2e coverage for any gaps
 - [x] T043 [P] Design fidelity + offline audit: compare all new screens side by side with `..\CAPSTONE` personnel/route/checkout screens and adjust CSS/layout/colors/typography; confirm no CDN URLs or remote asset references, all product images/GeoJSON/Leaflet CSS load locally, no external request required for map vectors/charts; check responsive desktop layout at common widths
 - [x] T044 Run full quality gates: `npm test`, `npm run test:e2e`, `npm run build`; execute `quickstart.md` manual validation scenarios per story and record any fixes; confirm every FR/SC in `spec.md` is covered by tests/evidence (recorded in `validation.md`)
-- [ ] T045 Commit feature work on branch `002-personnel` (docs, tests, source, assets) and report completion with task/test summary and evidence
+- [x] T045 Commit feature work on branch `002-personnel` (docs, tests, source, assets) and report completion with task/test summary and evidence
 
 ---
 
