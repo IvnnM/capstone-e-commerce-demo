@@ -185,13 +185,13 @@ A Customer at checkout chooses their city and places a pin on the map for the ex
 
 - **FR-028**: System MUST provide a Personnel-only Route Optimization screen at `/dashboard/route` listing every To Ship order with a map location, each with a checkbox selected by default, and a selected-stop count.
 - **FR-029**: The Optimize action MUST be disabled when no stop is selected and MUST compute a visit order that starts at the store, visits each selected stop once, and returns to the store.
-- **FR-030**: The route MUST use shortest-path calculation over bundled city locations, with travel time estimated at 35 km/h, and MUST show total distance, optimal time, random-route time for the same stops, and minutes saved.
+- **FR-030**: The route MUST optimize using OSRM road distances/durations when online, with `/table` matrix inputs and `/route` road geometry; the summary MUST show road distance, OSRM optimal/random time, and minutes saved. It MUST fall back to the matching cached road route or a clearly labeled offline straight-line 35 km/h estimate with Retry.
 - **FR-031**: The map MUST mark the store, number each stop in visit order, draw the path, fit the whole route, and open a popup with order ID, customer, address, city, total, and Mark Delivered.
 - **FR-032**: Mark Delivered MUST require confirmation, update the order to Delivered, remove the stop, recalculate the remaining route, and be reflected on the customer orders page.
 - **FR-033**: The screen MUST show an empty state with a link to Transactions when no To Ship order has a map location.
 - **FR-034**: The route MUST always start and end at the store; the screen MUST NOT require geolocation.
-- **FR-035**: The map, markers, and path MUST render with no network connection; online tiles are optional.
-- **FR-036**: A route of up to 12 stops MUST be computed and drawn in under one second on a standard desktop browser.
+- **FR-035**: Bundled map boundaries, markers, and a cached or offline-estimate path MUST render with no network connection; online tiles and OSRM roads are optional enhancements.
+- **FR-036**: A cached or fallback route of up to 12 stops MUST be computed and drawn in under one second; live OSRM route completion SHOULD not block the interactive screen.
 
 **Checkout delivery pin**
 

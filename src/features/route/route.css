@@ -272,6 +272,17 @@
   color: #247564;
 }
 
+.route-content .route-retry-button {
+  margin-top: 0.65rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid #9dd2c7;
+  border-radius: 8px;
+  background: #eef8f5;
+  color: #247564;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
 .route-content .route-summary-note {
   margin: 0.8rem 0 0;
   color: #56606b;

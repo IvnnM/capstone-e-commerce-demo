@@ -14,10 +14,10 @@ customer checkout loop, modeled on the real `..\CAPSTONE` project:
   `/dashboard/transactions` (Pending / To Ship / Delivered / Declined tabs, details, search,
   confirmed status actions), and `/dashboard/route` (Leaflet route optimization over To Ship orders
   with map pins).
-- **Route optimization** over a bundled 20-city service network (four cities per Region IV-A
-  province) using a compact weighted city graph + Dijkstra + nearest-neighbor visit order, store
-  start/end at `13.9653472,121.0304496`, 35 km/h estimates, deterministic random-route comparison,
-  and a local polyline — no geolocation and no routing service.
+- **Route optimization** over saved delivery pins using OSRM `/table` for road distances/durations,
+  nearest-neighbor visit order, and `/route` GeoJSON geometry; store start/end remain
+  `13.9653472,121.0304496`, with cached road routes or labeled straight-line 35 km/h estimates on
+  failure. No geolocation is used.
 - **Checkout delivery pin**: required City dropdown grouped by province (no preselection), Leaflet
   pin picker centered on the chosen city, click/drag pin sync back to the dropdown via
   point-in-polygon, out-of-service-area blocking, flat ₱50 delivery fee, and keyboard-only

@@ -10,7 +10,7 @@ mapping for every functional requirement (FR-001–FR-050) and success criterion
 
 | Gate | Command | Result |
 |------|---------|--------|
-| Unit | `npm test` | **106 passed** (9 files: auth, roles, db, products, seed, shop, analytics, geo, route) |
+| Unit | `npm test` | **134 passed** (11 files: auth, roles, db, products, seed, shop, analytics, geo, route, osrm, route-cache) |
 | E2E | `npm run test:e2e` | **87 passed** (1 worker, 2.1m, Edge/Chromium) |
 | Build | `npm run build` | **Passed** (`tsc --noEmit && vite build`, 140 modules) |
 

@@ -123,7 +123,7 @@ describe('haversine and city graph', () => {
 });
 
 describe('route optimization', () => {
-  it('returns an empty plan for zero selected stops', () => {
+  it('returns an empty offline plan for zero selected stops', () => {
     expect(buildRoutePlan([])).toEqual({
       stops: [],
       visitOrder: [],
@@ -132,6 +132,9 @@ describe('route optimization', () => {
       optimalMinutes: 0,
       randomMinutes: 0,
       minutesSaved: 0,
+      geometry: [],
+      snapDistances: {},
+      source: 'offline',
     });
   });
 
@@ -152,6 +155,16 @@ describe('route optimization', () => {
     expect(plan.optimalMinutes).toBeCloseTo((storeToStop * 2 * 60) / AVERAGE_SPEED_KMH, 6);
     expect(plan.randomMinutes).toBeCloseTo(plan.optimalMinutes, 6);
     expect(plan.minutesSaved).toBe(0);
+    expect(plan.source).toBe('offline');
+    expect(plan.snapDistances).toEqual({});
+    expect(plan.geometry).toEqual([
+      STORE_LOCATION,
+      {
+        latitude: 14.18404,
+        longitude: 121.12312,
+      },
+      STORE_LOCATION,
+    ]);
   });
 
   it('optimizes the four seeded To Ship stops and compares against a random route', () => {
@@ -183,6 +196,17 @@ describe('route optimization', () => {
     expect(plan.minutesSaved).toBeCloseTo(
       Math.max(0, Math.round(Math.max(0, plan.randomMinutes - plan.optimalMinutes) * 10) / 10),
       6,
+    );
+    expect(plan.source).toBe('offline');
+    expect(plan.snapDistances).toEqual({});
+    expect(plan.geometry).toHaveLength(6);
+    expect(plan.geometry[0]).toEqual(STORE_LOCATION);
+    expect(plan.geometry[plan.geometry.length - 1]).toEqual(STORE_LOCATION);
+    expect(plan.geometry.slice(1, 5)).toEqual(
+      plan.visitOrder.map((entry) => ({
+        latitude: entry.latitude,
+        longitude: entry.longitude,
+      })),
     );
     expect(repeated).toEqual(plan);
   });

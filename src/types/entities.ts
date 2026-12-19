@@ -175,7 +175,10 @@ export interface RouteLeg {
   from: string;
   to: string;
   distanceKm: number;
+  durationMinutes?: number;
 }
+
+export type RoutePlanSource = 'osrm' | 'cache' | 'offline';
 
 export interface RoutePlan {
   stops: RouteStop[];
@@ -185,4 +188,7 @@ export interface RoutePlan {
   optimalMinutes: number;
   randomMinutes: number;
   minutesSaved: number;
+  geometry: GeoPoint[];
+  snapDistances: Record<string, number>;
+  source: RoutePlanSource;
 }

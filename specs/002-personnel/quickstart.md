@@ -18,7 +18,8 @@ npx playwright install msedge   # only if Edge channel is not already available
 ```
 
 New dependencies in `package.json`: `leaflet@^1.9`, `react-leaflet@^5`, `chart.js@^4`;
-dev: `@types/leaflet`. No `leaflet-routing-machine`, no `react-chartjs-2`.
+dev: `@types/leaflet`. No `leaflet-routing-machine`, no `react-chartjs-2`. Route optimization
+calls public OSRM directly with no key; failures use cache or offline fallback.
 
 ## Run the app
 

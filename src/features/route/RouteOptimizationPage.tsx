@@ -1,8 +1,10 @@
-import { lazy, Suspense, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Modal } from '../../components/Modal';
 import { PersonnelShell } from '../../components/personnel/PersonnelShell';
 import { buildRoutePlan } from '../../data/route';
+import { createOsrmRouteProvider } from '../../data/osrm';
+import { getCachedRoadRoute, saveCachedRoadRoute } from '../../data/routeCache';
 import {
   getRoutableToShipOrders,
   updateOrderStatus,
@@ -57,6 +59,7 @@ export default function RouteOptimizationPage() {
   const [plan, setPlan] = useState<RoutePlan | null>(null);
   const [pendingDeliver, setPendingDeliver] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [routingLoading, setRoutingLoading] = useState(false);
 
   const selectedStops = useMemo(
     () => stops.filter((order) => selectedIds.has(order.id)).map(toRouteStop),
@@ -66,10 +69,28 @@ export default function RouteOptimizationPage() {
   const selectedCount = selectedIds.size;
   const stopCount = stops.length;
 
+  const applyLiveRoadPlan = useCallback(async (roadStops: readonly RouteStop[]) => {
+    if (roadStops.length === 0) return;
+    setRoutingLoading(true);
+    try {
+      const provider = createOsrmRouteProvider();
+      const roadPlan = await provider.fetchRoadRoute(roadStops);
+      saveCachedRoadRoute(roadStops, roadPlan);
+      setPlan(roadPlan);
+    } catch {
+      const cached = getCachedRoadRoute(roadStops);
+      setPlan(cached ?? buildRoutePlan(roadStops));
+    } finally {
+      setRoutingLoading(false);
+    }
+  }, []);
+
   const applySelection = (nextSelected: Set<string>) => {
     setSelectedIds(nextSelected);
     if (plan) {
-      setPlan(planForOrders(stops, nextSelected));
+      const nextPlan = planForOrders(stops, nextSelected);
+      setPlan(nextPlan);
+      if (nextPlan) void applyLiveRoadPlan(nextPlan.stops);
     }
   };
 
@@ -80,11 +101,31 @@ export default function RouteOptimizationPage() {
     applySelection(next);
   };
 
-  const handleOptimize = () => {
+  const handleOptimize = useCallback(async () => {
     if (selectedStops.length === 0) return;
     setError(null);
-    setPlan(buildRoutePlan(selectedStops));
-  };
+
+    const fallback = buildRoutePlan(selectedStops);
+    setPlan(fallback);
+    setRoutingLoading(true);
+
+    try {
+      const provider = createOsrmRouteProvider();
+      const roadPlan = await provider.fetchRoadRoute(selectedStops);
+      saveCachedRoadRoute(selectedStops, roadPlan);
+      setPlan(roadPlan);
+    } catch {
+      const cached = getCachedRoadRoute(selectedStops);
+      setPlan(cached ?? fallback);
+      setError(
+        cached
+          ? 'Live roads are unavailable. Showing the cached road route.'
+          : 'Live roads are unavailable. Showing an offline straight-line estimate.',
+      );
+    } finally {
+      setRoutingLoading(false);
+    }
+  }, [selectedStops]);
 
   const refreshRoute = () => {
     const nextStops = getRoutableToShipOrders();
@@ -96,7 +137,9 @@ export default function RouteOptimizationPage() {
     setStops(nextStops);
     setSelectedIds(nextSelected);
     if (plan) {
-      setPlan(planForOrders(nextStops, nextSelected));
+      const nextPlan = planForOrders(nextStops, nextSelected);
+      setPlan(nextPlan);
+      if (nextPlan) void applyLiveRoadPlan(nextPlan.stops);
     }
   };
 
@@ -128,8 +171,8 @@ export default function RouteOptimizationPage() {
             <span className="route-eyebrow">Personnel workspace</span>
             <h2>Route Optimization</h2>
             <p>
-              Choose To Ship deliveries, optimize the trip from DKAT Store at
-              35 km/h, and mark stops delivered straight from the map.
+              Choose To Ship deliveries, optimize the trip from DKAT Store with
+              real road geometry, and mark stops delivered straight from the map.
             </p>
           </div>
         </header>
@@ -255,6 +298,15 @@ export default function RouteOptimizationPage() {
                       <span className="route-eyebrow">Route plan</span>
                       <h3 id="route-summary-heading">Optimized route</h3>
                     </div>
+                    <span className="route-summary-stops" data-testid="route-source">
+                      {routingLoading
+                        ? 'Routing…'
+                        : plan.source === 'osrm'
+                          ? 'OSRM road route'
+                          : plan.source === 'cache'
+                            ? 'Cached road route'
+                            : 'Offline estimate'}
+                    </span>
                     <span className="route-summary-stops">
                       {plan.visitOrder.length}{' '}
                       {plan.visitOrder.length === 1 ? 'stop' : 'stops'}
@@ -268,7 +320,11 @@ export default function RouteOptimizationPage() {
                       </dd>
                     </div>
                     <div>
-                      <dt>Estimated travel time (35 km/h)</dt>
+                      <dt>
+                        {plan.source === 'offline'
+                          ? 'Estimated travel time (35 km/h)'
+                          : 'Estimated travel time (OSRM)'}
+                      </dt>
                       <dd data-testid="route-optimal-time">
                         {plan.optimalMinutes.toFixed(1)} min
                       </dd>
@@ -291,6 +347,17 @@ export default function RouteOptimizationPage() {
                     {plan.visitOrder.map((stop) => stop.orderId).join(' → ')} →
                     Store
                   </p>
+                  {plan.source !== 'osrm' ? (
+                    <button
+                      type="button"
+                      className="route-retry-button"
+                      data-testid="route-retry"
+                      onClick={() => void handleOptimize()}
+                      disabled={routingLoading}
+                    >
+                      Retry live roads
+                    </button>
+                  ) : null}
                 </section>
               ) : null}
             </aside>

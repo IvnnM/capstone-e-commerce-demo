@@ -13,6 +13,7 @@ import {
 import { STORE_LOCATION } from '../../data/route';
 import { formatPeso } from '../../data/shop';
 import type { RoutePlan, RouteStop } from '../../types/entities';
+import { formatSnapNotice } from '../../data/osrm';
 import { SilentOsmTiles } from './tiles';
 
 type LatLngTuple = [number, number];
@@ -170,12 +171,14 @@ function StopMarker({
   stopNumber,
   totalStops,
   icon,
+  snapDistance,
   onMarkDelivered,
 }: {
   stop: RouteStop;
   stopNumber: number;
   totalStops: number;
   icon: L.DivIcon;
+  snapDistance?: number;
   onMarkDelivered: (orderId: string) => void;
 }) {
   const markerRef = useRef<L.Marker | null>(null);
@@ -239,6 +242,14 @@ function StopMarker({
               <dt>Order total</dt>
               <dd data-testid="route-popup-total">{formatPeso(stop.total)}</dd>
             </div>
+            {snapDistance !== undefined && formatSnapNotice(snapDistance) ? (
+              <div>
+                <dt>Road snap</dt>
+                <dd data-testid="route-popup-snap">
+                  {formatSnapNotice(snapDistance)}
+                </dd>
+              </div>
+            ) : null}
           </dl>
           <button
             type="button"
@@ -312,6 +323,9 @@ export default function RouteMap({
 
   const polylinePositions = useMemo<LatLngTuple[]>(() => {
     if (!plan || plan.visitOrder.length === 0) return [];
+    if (plan.geometry.length >= 2) {
+      return plan.geometry.map((point) => [point.latitude, point.longitude]);
+    }
     const positions: LatLngTuple[] = [
       [STORE_LOCATION.latitude, STORE_LOCATION.longitude],
     ];
@@ -374,6 +388,7 @@ export default function RouteMap({
               stopNumber={stopNumber}
               totalStops={markers.length}
               icon={icon}
+              snapDistance={plan?.snapDistances[stop.orderId]}
               onMarkDelivered={onMarkDelivered}
             />
           ))}

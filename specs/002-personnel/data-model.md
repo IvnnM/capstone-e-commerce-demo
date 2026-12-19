@@ -122,8 +122,11 @@ Static helpers: `SERVICE_CITIES`, `PROVINCES`, `CITY_BY_ID`, `citiesByProvince()
 | legs | RouteLeg[] | `{ from, to, distanceKm }` for store→…→store |
 | totalDistanceKm | number | sum of legs (1 decimal display) |
 | optimalMinutes | number | `totalDistanceKm / 35 * 60` |
-| randomMinutes | number | same computation for deterministic random permutation of the same stops |
+| randomMinutes | number | OSRM road duration for a deterministic random permutation, or offline 35 km/h fallback |
 | minutesSaved | number | `max(0, round1(randomMinutes - optimalMinutes))` |
+| geometry | GeoPoint[] | OSRM road GeoJSON coordinates, cached simplified road geometry, or offline straight-line points |
+| snapDistances | Record<string, number> | OSRM nearest-road distance for store and each stop, meters |
+| source | `osrm \| cache \| offline` | live road route, cached road route, or clearly labeled fallback estimate |
 
 `RouteStop = { orderId, customerName, address, city, province, latitude, longitude, total }`.
 

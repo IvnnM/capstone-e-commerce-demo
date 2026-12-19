@@ -152,6 +152,11 @@ story.
 - [x] T043 [P] Design fidelity + offline audit: compare all new screens side by side with `..\CAPSTONE` personnel/route/checkout screens and adjust CSS/layout/colors/typography; confirm no CDN URLs or remote asset references, all product images/GeoJSON/Leaflet CSS load locally, no external request required for map vectors/charts; check responsive desktop layout at common widths
 - [x] T044 Run full quality gates: `npm test`, `npm run test:e2e`, `npm run build`; execute `quickstart.md` manual validation scenarios per story and record any fixes; confirm every FR/SC in `spec.md` is covered by tests/evidence (recorded in `validation.md`)
 - [x] T045 Commit feature work on branch `002-personnel` (docs, tests, source, assets) and report completion with task/test summary and evidence
+- [x] T046 Add unit fixtures/tests for OSRM `/table` and `/route` parsing, nearest-neighbour road-order selection, live provider fetches, and invalid responses.
+- [x] T047 Add `src/data/osrm.ts` direct OSRM provider for `/table`, `/route`, GeoJSON geometry, waypoint snaps, and road totals.
+- [x] T048 Add `cec:v1:route-cache` persistence with 5-entry eviction, coordinate-key invalidation, simplified geometry, and logout reset cleanup.
+- [x] T049 Wire Route Optimization to live OSRM first, cache/fallback second, source badges, Retry, and road polyline geometry in `RouteMap`.
+- [x] T050 Amend route specification, plan, research, data model, UI contract, quickstart, and validation traceability for real-road routing.
 
 ---
 
