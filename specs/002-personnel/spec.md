@@ -207,7 +207,7 @@ A Customer at checkout chooses their city and places a pin on the map for the ex
 
 **Data and demo behavior**
 
-- **FR-046**: The initial demo data MUST seed 12 real DKAT products with bundled images and 12 historical orders spread across the five provinces, multiple months, and the four order statuses, in addition to the two demo accounts.
+- **FR-046**: The initial demo data MUST seed 12 real DKAT products with bundled images and 12 historical orders spread across the five provinces, multiple months, and the four order statuses, in addition to the existing single demo account from the login slice.
 - **FR-047**: A confirmed logout MUST remove every demo-owned key, restore the seeded products and orders, and sign the user out, preserving the login slice's reset behavior.
 - **FR-048**: Stored records MUST be validated on read. Missing product restock thresholds MUST normalize to 5; orders missing city or coordinates MUST be treated as No map pin; malformed records MUST be discarded, never rendered as valid.
 - **FR-049**: All data MUST persist in browser storage under the `cec:v1:` namespace; the feature MUST remain fully client-side with no backend or server API.
@@ -219,7 +219,7 @@ A Customer at checkout chooses their city and places a pin on the map for the ex
 - **Order**: A customer order with the existing customer, item, total, payment, status, and date fields, plus city, province, latitude, and longitude for routing. Declined orders return their stock.
 - **City**: A Region IV-A municipality with name, province, center coordinates, and boundary polygon. Used by checkout, the revenue map, and route calculation.
 - **Route Plan**: The selected To Ship orders, their visit order, total distance, estimated time at 35 km/h, random-route time, and minutes saved.
-- **Initial Demo Data**: The seeded 12 products and 12 historical orders restored on every confirmed logout, together with the two demo accounts from the login slice.
+- **Initial Demo Data**: The seeded 12 products and 12 historical orders restored on every confirmed logout, together with the single `customer@demo.example` demo account from the login slice (`Personnel` is an active role on that same account via `RoleSwitch`, not a second login).
 
 ## Success Criteria *(mandatory)*
 

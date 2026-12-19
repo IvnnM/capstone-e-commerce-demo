@@ -98,7 +98,8 @@
 }
 
 .checkout-page .checkout-field input,
-.checkout-page .checkout-field textarea {
+.checkout-page .checkout-field textarea,
+.checkout-page .checkout-field select {
   width: 100%;
   padding: 0.65rem 0.8rem;
   border: 1px solid rgba(255, 255, 255, 0.3);
@@ -110,11 +111,43 @@
   line-height: 1.5;
 }
 
+.checkout-page .checkout-field select {
+  cursor: pointer;
+  appearance: auto;
+}
+
+.checkout-page .checkout-field select option,
+.checkout-page .checkout-field select optgroup {
+  background-color: #0b3557;
+  color: #ffffff;
+}
+
 .checkout-page .checkout-field input:focus,
-.checkout-page .checkout-field textarea:focus {
+.checkout-page .checkout-field textarea:focus,
+.checkout-page .checkout-field select:focus {
   border-color: #17e6e6;
   outline: none;
   box-shadow: 0 0 0 2px rgba(23, 230, 230, 0.25);
+}
+
+.checkout-page .checkout-field input:focus-visible,
+.checkout-page .checkout-field textarea:focus-visible,
+.checkout-page .checkout-field select:focus-visible,
+.checkout-page .checkout-radio input:focus-visible {
+  outline: 2px solid #17e6e6;
+  outline-offset: 2px;
+}
+
+.checkout-page .checkout-field select[aria-invalid='true'] {
+  border-color: #ff9a9a;
+}
+
+.checkout-page .checkout-city-error {
+  margin: 0.1rem 0 0;
+  padding: 0.55rem 0.7rem;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  line-height: 1.4;
 }
 
 .checkout-page .checkout-optional {
@@ -306,6 +339,135 @@
   outline-offset: 3px;
 }
 
+/* Delivery pin picker */
+.checkout-page .checkout-pin-card {
+  margin-top: 1.25rem;
+}
+
+.checkout-page .checkout-pin-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.45rem;
+}
+
+.checkout-page .checkout-pin-heading h2 {
+  margin: 0;
+}
+
+.checkout-page .checkout-pin-region {
+  color: #17e6e6;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.checkout-page .checkout-pin-copy {
+  margin: 0 0 0.85rem;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.checkout-page .checkout-pin-frame,
+.checkout-page .checkout-pin-loading {
+  position: relative;
+  height: 320px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(23, 230, 230, 0.32);
+  background-color: #d9e9e5;
+}
+
+.checkout-page .checkout-pin-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.88rem;
+}
+
+.checkout-page .checkout-pin-frame .leaflet-map {
+  width: 100%;
+  height: 100%;
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+.checkout-page .checkout-pin-frame .checkout-pin-message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  margin: 0;
+  padding: 1rem;
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  font-size: 0.88rem;
+  text-align: center;
+}
+
+.checkout-page .checkout-pin-frame .leaflet-control-zoom a {
+  color: #003366;
+}
+
+.checkout-page .checkout-pin-frame .leaflet-control-attribution {
+  font-size: 0.65rem;
+}
+
+.checkout-page .checkout-pin-summary {
+  margin: 0.7rem 0 0;
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.45;
+}
+
+.checkout-pin-icon {
+  background: transparent;
+  border: none;
+}
+
+.checkout-pin-badge {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  background: linear-gradient(135deg, #00a0dc, #17e6e6);
+  color: #003366;
+  font-size: 1.05rem;
+  box-shadow: 0 6px 14px rgba(0, 28, 54, 0.45);
+  cursor: grab;
+}
+
+.checkout-pin-badge:active {
+  cursor: grabbing;
+}
+
+.checkout-pin-badge::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  transform: translateX(-50%);
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 8px solid #17e6e6;
+  filter: drop-shadow(0 2px 2px rgba(0, 28, 54, 0.3));
+}
+
+.checkout-pin-badge i {
+  line-height: 1;
+}
+
 @media (max-width: 767.98px) {
   .checkout-page {
     padding-top: 8.5rem;
@@ -321,5 +483,10 @@
 
   .checkout-page .checkout-confirmation {
     padding: 1.5rem;
+  }
+
+  .checkout-page .checkout-pin-frame,
+  .checkout-page .checkout-pin-loading {
+    height: 280px;
   }
 }

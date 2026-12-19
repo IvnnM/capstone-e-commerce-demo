@@ -539,10 +539,13 @@ test.describe('US4 — log out and reset demo data', () => {
     expect(await readSession(page)).toBeNull();
 
     const after = await storageSnapshot(page);
-    expect(Object.keys(after).filter((key) => key.startsWith('cec:v1:'))).toEqual([
-      'cec:v1:products',
-    ]);
-    expect(JSON.parse(after['cec:v1:products'] ?? '[]')).toHaveLength(6);
+    expect(
+      Object.keys(after)
+        .filter((key) => key.startsWith('cec:v1:'))
+        .sort(),
+    ).toEqual(['cec:v1:orders', 'cec:v1:products']);
+    expect(JSON.parse(after['cec:v1:products'] ?? '[]')).toHaveLength(12);
+    expect(JSON.parse(after['cec:v1:orders'] ?? '[]')).toHaveLength(12);
     expect(after['other-app-key']).toBe('keep-me');
     expect(after['pgd:v1:projects']).toBe('[]');
 
@@ -577,7 +580,7 @@ test.describe('US4 — log out and reset demo data', () => {
       Object.keys(storage)
         .filter((key) => key.startsWith('cec:v1:'))
         .sort(),
-    ).toEqual(['cec:v1:products', 'cec:v1:session']);
+    ).toEqual(['cec:v1:orders', 'cec:v1:products', 'cec:v1:session']);
     expect(storage['other-app-key']).toBe('keep-me');
     expect(storage['pgd:v1:projects']).toBe('[]');
   });
@@ -608,9 +611,13 @@ test.describe('US4 — log out and reset demo data', () => {
     await expect(page.getByTestId('login-submit')).toHaveCount(0);
     await expect(page.getByTestId('signed-in-user')).toHaveCount(0);
     const after = await storageSnapshot(page);
-    expect(Object.keys(after).filter((key) => key.startsWith('cec:v1:'))).toEqual([
-      'cec:v1:products',
-    ]);
+    expect(
+      Object.keys(after)
+        .filter((key) => key.startsWith('cec:v1:'))
+        .sort(),
+    ).toEqual(['cec:v1:orders', 'cec:v1:products']);
+    expect(JSON.parse(after['cec:v1:products'] ?? '[]')).toHaveLength(12);
+    expect(JSON.parse(after['cec:v1:orders'] ?? '[]')).toHaveLength(12);
     expect(after['other-app-key']).toBe('keep-me');
     expect(after['pgd:v1:projects']).toBe('[]');
 

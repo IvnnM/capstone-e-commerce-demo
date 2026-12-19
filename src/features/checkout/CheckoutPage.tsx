@@ -1,6 +1,17 @@
-import { useRef, useState, type FormEvent } from 'react';
+import {
+  lazy,
+  Suspense,
+  useMemo,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext';
+import type { PinPoint } from '../../components/maps/PinPickerMap';
+import { citiesByProvince, getServiceCity } from '../../data/cities';
+import type { MunicipalityHit } from '../../data/geo';
 import {
   DELIVERY_FEE,
   formatPaymentMethod,
@@ -11,14 +22,31 @@ import {
   getProducts,
   placeOrder,
 } from '../../data/shop';
-import type { Order, PaymentMethod, Product } from '../../types/entities';
+import type { Order, PaymentMethod, Product, Province } from '../../types/entities';
 import '../../styles/capstone/customer.css';
 import '../shop/shop.css';
 import './checkout.css';
 
+const PinPickerMap = lazy(() => import('../../components/maps/PinPickerMap'));
+
 const STORAGE_ERROR = 'Your order could not be saved in this browser.';
 const UNAVAILABLE_ERROR =
   'Some items are no longer available in that quantity. Return to the shop and update your cart.';
+const NO_CITY_ERROR = 'Select a city before placing your order.';
+const NON_SERVICE_ERROR =
+  'Delivery point must be inside one of the listed service cities.';
+const OUTSIDE_ERROR =
+  'Delivery point must be inside the service area (Batangas, Cavite, Laguna, Quezon, or Rizal).';
+
+type LocationResolution =
+  | {
+      kind: 'valid';
+      cityId: string;
+      cityName: string;
+      province: Province;
+    }
+  | { kind: 'invalid'; reason: 'outside' | 'non-service' }
+  | null;
 
 export default function CheckoutPage() {
   const { session } = useAuth();
@@ -27,29 +55,110 @@ export default function CheckoutPage() {
   const [placedOrder, setPlacedOrder] = useState<Order | null>(null);
   const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');
+  const [selectedCityId, setSelectedCityId] = useState('');
+  const [pin, setPin] = useState<PinPoint | null>(null);
+  const [locationResolution, setLocationResolution] =
+    useState<LocationResolution>(null);
+  const [cityError, setCityError] = useState<string | null>(null);
+  const [centerToken, setCenterToken] = useState(0);
   const [note, setNote] = useState('');
   const [paymentMethod, setPaymentMethod] =
     useState<PaymentMethod>('Cash on Delivery');
   const [error, setError] = useState<string | null>(null);
   const submitLock = useRef(false);
+  const citySelectRef = useRef<HTMLSelectElement | null>(null);
+  const phoneInputRef = useRef<HTMLInputElement | null>(null);
+  const cityGroups = useMemo(() => citiesByProvince(), []);
 
   const lines = getCartLines(cart, products);
   const subtotal = getCartSubtotal(lines);
   const total = subtotal + DELIVERY_FEE;
+  const selectedCity = selectedCityId
+    ? getServiceCity(selectedCityId) ?? null
+    : null;
+  const detailsError = error === 'Phone number and delivery address are required.';
+  const pinSummary =
+    pin && locationResolution?.kind === 'valid'
+      ? `${locationResolution.cityName}, ${locationResolution.province} · ${pin.latitude.toFixed(5)}, ${pin.longitude.toFixed(5)}`
+      : 'No delivery point selected';
 
   if (!session) return null;
   if (lines.length === 0 && !placedOrder) {
     return <Navigate to="/shop" replace />;
   }
 
+  const handleCityChange = (event: ChangeEvent<HTMLSelectElement>) => {
+    const city = getServiceCity(event.target.value);
+    if (!city) return;
+    setSelectedCityId(city.id);
+    setPin({ latitude: city.latitude, longitude: city.longitude });
+    setLocationResolution({
+      kind: 'valid',
+      cityId: city.id,
+      cityName: city.name,
+      province: city.province,
+    });
+    setCityError(null);
+    setError(null);
+    setCenterToken((value) => value + 1);
+  };
+
+  const handlePinChange = (latitude: number, longitude: number) => {
+    setPin({ latitude, longitude });
+    setError(null);
+  };
+
+  const handleCityResolved = (hit: MunicipalityHit | null) => {
+    if (hit?.isServiceCity && hit.serviceCityId) {
+      const city = getServiceCity(hit.serviceCityId);
+      if (city) {
+        setSelectedCityId(city.id);
+        setLocationResolution({
+          kind: 'valid',
+          cityId: city.id,
+          cityName: city.name,
+          province: city.province,
+        });
+        setCityError(null);
+        return;
+      }
+    }
+    setLocationResolution({
+      kind: 'invalid',
+      reason: hit ? 'non-service' : 'outside',
+    });
+    setCityError(hit ? NON_SERVICE_ERROR : OUTSIDE_ERROR);
+  };
+
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (submitLock.current) return;
+
+    const city = selectedCity;
+    if (!city || !selectedCityId) {
+      setCityError(NO_CITY_ERROR);
+      setError(null);
+      citySelectRef.current?.focus();
+      return;
+    }
+    if (!pin || locationResolution?.kind !== 'valid') {
+      const message =
+        locationResolution?.kind === 'invalid'
+          ? locationResolution.reason === 'outside'
+            ? OUTSIDE_ERROR
+            : NON_SERVICE_ERROR
+          : cityError ?? NO_CITY_ERROR;
+      setCityError(message);
+      setError(null);
+      citySelectRef.current?.focus();
+      return;
+    }
 
     const trimmedPhone = phone.trim();
     const trimmedAddress = address.trim();
     if (!trimmedPhone || !trimmedAddress) {
       setError('Phone number and delivery address are required.');
+      phoneInputRef.current?.focus();
       return;
     }
 
@@ -63,9 +172,18 @@ export default function CheckoutPage() {
       paymentMethod,
       cart,
       products,
+      city: city.name,
+      province: city.province,
+      latitude: pin.latitude,
+      longitude: pin.longitude,
     });
     if (!result.ok) {
       submitLock.current = false;
+      if (result.reason === 'invalid-location') {
+        setCityError(NON_SERVICE_ERROR);
+        citySelectRef.current?.focus();
+        return;
+      }
       setError(
         result.reason === 'storage-error' ? STORAGE_ERROR : UNAVAILABLE_ERROR,
       );
@@ -73,6 +191,7 @@ export default function CheckoutPage() {
     }
 
     setError(null);
+    setCityError(null);
     setPlacedOrder(result.order);
   };
 
@@ -160,6 +279,18 @@ export default function CheckoutPage() {
                   <strong>Deliver to:</strong> {placedOrder.address}
                 </p>
                 <p>
+                  <strong>City:</strong>{' '}
+                  <span data-testid="confirmation-city">
+                    {placedOrder.city}
+                  </span>
+                </p>
+                <p>
+                  <strong>Province:</strong>{' '}
+                  <span data-testid="confirmation-province">
+                    {placedOrder.province}
+                  </span>
+                </p>
+                <p>
                   <strong>Phone:</strong> {placedOrder.phone}
                 </p>
                 {placedOrder.note ? (
@@ -211,7 +342,11 @@ export default function CheckoutPage() {
               ) : null}
 
               <div className="checkout-layout">
-                <form className="checkout-form" onSubmit={handleSubmit}>
+                <form
+                  className="checkout-form"
+                  onSubmit={handleSubmit}
+                  noValidate
+                >
                   <div className="checkout-card">
                     <h2>Delivery details</h2>
                     <div className="checkout-account">
@@ -231,6 +366,7 @@ export default function CheckoutPage() {
                       <label htmlFor="checkout-phone">Phone number</label>
                       <input
                         id="checkout-phone"
+                        ref={phoneInputRef}
                         name="phone"
                         type="tel"
                         required
@@ -240,6 +376,8 @@ export default function CheckoutPage() {
                           setPhone(event.target.value);
                           setError(null);
                         }}
+                        aria-invalid={detailsError ? 'true' : undefined}
+                        aria-describedby={detailsError ? 'checkout-error' : undefined}
                         data-testid="checkout-phone"
                       />
                     </div>
@@ -257,8 +395,50 @@ export default function CheckoutPage() {
                           setAddress(event.target.value);
                           setError(null);
                         }}
+                        aria-invalid={detailsError ? 'true' : undefined}
+                        aria-describedby={detailsError ? 'checkout-error' : undefined}
                         data-testid="checkout-address"
                       />
+                    </div>
+
+                    <div className="checkout-field">
+                      <label htmlFor="checkout-city">City</label>
+                      <select
+                        id="checkout-city"
+                        ref={citySelectRef}
+                        name="city"
+                        required
+                        value={selectedCityId}
+                        onChange={handleCityChange}
+                        aria-describedby={
+                          cityError ? 'checkout-city-error' : undefined
+                        }
+                        aria-invalid={cityError ? 'true' : undefined}
+                        data-testid="checkout-city"
+                      >
+                        <option value="" disabled>
+                          Select a city
+                        </option>
+                        {cityGroups.map(({ province, cities }) => (
+                          <optgroup key={province} label={province}>
+                            {cities.map((city) => (
+                              <option key={city.id} value={city.id}>
+                                {city.name}
+                              </option>
+                            ))}
+                          </optgroup>
+                        ))}
+                      </select>
+                      {cityError ? (
+                        <p
+                          id="checkout-city-error"
+                          className="checkout-city-error alert alert-danger"
+                          role="alert"
+                          data-testid="checkout-city-error"
+                        >
+                          {cityError}
+                        </p>
+                      ) : null}
                     </div>
 
                     <div className="checkout-field">
@@ -355,6 +535,44 @@ export default function CheckoutPage() {
                         </dd>
                       </div>
                     </dl>
+                  </div>
+
+                  <div className="checkout-card checkout-pin-card">
+                    <div className="checkout-pin-heading">
+                      <h2>Delivery pin</h2>
+                      <span className="checkout-pin-region">
+                        Region IV-A
+                      </span>
+                    </div>
+                    <p className="checkout-pin-copy">
+                      Pick a city or click and drag the pin on the map. The
+                      pin must stay inside one of the 20 listed service cities.
+                    </p>
+                    <Suspense
+                      fallback={
+                        <div
+                          className="checkout-pin-loading"
+                          role="status"
+                        >
+                          Loading delivery map…
+                        </div>
+                      }
+                    >
+                      <PinPickerMap
+                        selectedCity={selectedCity}
+                        centerToken={centerToken}
+                        pin={pin}
+                        onPinChange={handlePinChange}
+                        onCityResolved={handleCityResolved}
+                      />
+                    </Suspense>
+                    <p
+                      className="checkout-pin-summary"
+                      data-testid="checkout-pin-summary"
+                      aria-live="polite"
+                    >
+                      {pinSummary}
+                    </p>
                   </div>
                 </aside>
               </div>

@@ -156,11 +156,11 @@ test.describe('US5 — recognizable CAPSTONE design', () => {
     await expect(page.getByTestId('cart-button')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Shop', level: 1 })).toBeVisible();
     await expect(page.getByTestId('product-grid')).toBeVisible();
-    await expect(page.locator('[data-testid^="product-card-"]')).toHaveCount(6);
+    await expect(page.locator('[data-testid^="product-card-"]')).toHaveCount(12);
     await expect(page.locator('.shop-placeholder-card')).toHaveCount(0);
   });
 
-  test('dashboard placeholder uses the real personnel page palette and layout', async ({
+  test('dashboard uses the real personnel page palette and layout', async ({
     page,
   }) => {
     await signIn(page, CUSTOMER);
@@ -195,12 +195,14 @@ test.describe('US5 — recognizable CAPSTONE design', () => {
     await expect(page.getByTestId('role-switch')).toHaveValue('Personnel');
     await expect(page.getByTestId('logout')).toBeVisible();
 
-    const card = page.locator('.personnel-placeholder-card');
+    await expect(
+      page.getByRole('heading', { name: 'Dashboard overview', level: 2 }),
+    ).toBeVisible();
+    const card = page.getByTestId('stat-revenue');
     await expect(card).toBeVisible();
     expect(await computedStyle(card, 'background-color')).toBe('rgb(255, 255, 255)');
-    expect(await computedStyle(card, 'border-radius')).toBe('10px');
-    await expect(page.getByRole('heading', { name: 'Dashboard', level: 2 })).toBeVisible();
-    await expect(card).toContainText('Signed in as Demo Customer (Personnel)');
+    expect(await computedStyle(card, 'border-radius')).toBe('12px');
+    await expect(page.getByTestId('stat-revenue-value')).toHaveText('₱14,210');
   });
 
   test('branding assets are bundled locally and served from the demo origin', async ({

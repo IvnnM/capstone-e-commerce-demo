@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { CUSTOMER, signIn } from './helpers';
+import { CUSTOMER, chooseCheckoutCity, signIn } from './helpers';
 
 test.describe('Customer catalog, cart, and checkout', () => {
   test('guest sees the seeded catalog with no Home or Shop nav links', async ({ page }) => {
@@ -16,7 +16,7 @@ test.describe('Customer catalog, cart, and checkout', () => {
     await expect(page.getByTestId('cart-count')).toHaveText('0');
 
     await expect(page.getByTestId('product-grid')).toBeVisible();
-    await expect(page.locator('[data-testid^="product-card-"]')).toHaveCount(6);
+    await expect(page.locator('[data-testid^="product-card-"]')).toHaveCount(12);
     await expect(page.getByTestId('product-price-dry-acid-5kg')).toHaveText('₱350');
     await expect(page.getByTestId('product-price-fujichlon')).toHaveText('₱1,200');
     await expect(page.getByTestId('product-stock-dry-acid-5kg')).toHaveText('In stock: 20');
@@ -32,7 +32,7 @@ test.describe('Customer catalog, cart, and checkout', () => {
         };
       }),
     );
-    expect(loaded).toHaveLength(6);
+    expect(loaded).toHaveLength(12);
     for (const image of loaded) {
       expect(image.src).toMatch(/^\/assets\/images\/products\/.+\.png$/);
       expect(image.loaded).toBe(true);
@@ -95,16 +95,26 @@ test.describe('Customer catalog, cart, and checkout', () => {
 
     await page.getByTestId('checkout-phone').fill('0917 555 0100');
     await page.getByTestId('checkout-address').fill('123 Pool Lane, Makati');
+    await chooseCheckoutCity(page, 'batangas-city');
+    await expect(page.getByTestId('checkout-pin-summary')).toHaveText(
+      'Batangas City, Batangas · 13.72245, 121.10238',
+    );
     await page.getByTestId('checkout-note').fill('Leave at the gate');
     await page.getByTestId('payment-gcash').check();
     await page.getByTestId('place-order').click();
 
     const confirmation = page.getByTestId('order-confirmation');
     await expect(confirmation).toBeVisible();
-    await expect(page.getByTestId('order-id')).toHaveText('ORD-0001');
+    await expect(page.getByTestId('order-id')).toHaveText('ORD-0013');
     await expect(page.getByTestId('order-status')).toHaveText('Pending');
     await expect(page.getByTestId('confirmation-subtotal')).toHaveText('₱350');
     await expect(page.getByTestId('confirmation-total')).toHaveText('₱400');
+    await expect(page.getByTestId('confirmation-city')).toHaveText(
+      'Batangas City',
+    );
+    await expect(page.getByTestId('confirmation-province')).toHaveText(
+      'Batangas',
+    );
     await expect(confirmation).toContainText('GCash (demo only)');
     await expect(confirmation).toContainText('123 Pool Lane, Makati');
     await expect(confirmation).toContainText('Leave at the gate');
@@ -130,9 +140,10 @@ test.describe('Customer catalog, cart, and checkout', () => {
     }));
     expect(stored.products.find((product) => product.id === 'dry-acid-5kg')?.stock).toBe(19);
     expect(stored.products.find((product) => product.id === 'fujichlon')?.stock).toBe(15);
-    expect(stored.orders).toHaveLength(1);
-    expect(stored.orders[0]).toMatchObject({
-      id: 'ORD-0001',
+    expect(stored.orders).toHaveLength(13);
+    const placed = stored.orders.find((order) => order.id === 'ORD-0013');
+    expect(placed).toMatchObject({
+      id: 'ORD-0013',
       status: 'Pending',
       paymentMethod: 'GCash',
       subtotal: 350,
@@ -140,9 +151,13 @@ test.describe('Customer catalog, cart, and checkout', () => {
       total: 400,
       phone: '0917 555 0100',
       address: '123 Pool Lane, Makati',
+      city: 'Batangas City',
+      province: 'Batangas',
+      latitude: 13.72245,
+      longitude: 121.10238,
       note: 'Leave at the gate',
     });
-    expect(stored.orders[0]?.items).toEqual([
+    expect(placed?.items).toEqual([
       {
         productId: 'dry-acid-5kg',
         name: 'Dry Acid 5kg',
@@ -177,6 +192,7 @@ test.describe('Customer catalog, cart, and checkout', () => {
     await page.getByTestId('proceed-to-checkout').click();
     await expect(page).toHaveURL(/#\/checkout$/);
 
+    await chooseCheckoutCity(page, 'batangas-city');
     await expect(page.getByTestId('payment-cod')).toBeChecked();
     await page.getByTestId('checkout-phone').fill('   ');
     await page.getByTestId('checkout-address').fill('   ');
@@ -192,9 +208,15 @@ test.describe('Customer catalog, cart, and checkout', () => {
 
     const confirmation = page.getByTestId('order-confirmation');
     await expect(confirmation).toBeVisible();
+    await expect(page.getByTestId('confirmation-city')).toHaveText(
+      'Batangas City',
+    );
+    await expect(page.getByTestId('confirmation-province')).toHaveText(
+      'Batangas',
+    );
     await expect(confirmation).toContainText('Cash on Delivery');
     await expect(confirmation).toContainText('456 Clear Water St, Pasig');
-    await expect(page.getByTestId('order-id')).toHaveText('ORD-0001');
+    await expect(page.getByTestId('order-id')).toHaveText('ORD-0013');
     await expect(page.getByTestId('confirmation-total')).toHaveText('₱230');
   });
 
@@ -226,6 +248,8 @@ test.describe('Customer catalog, cart, and checkout', () => {
     await expect(page.getByTestId('cart-count')).toHaveText('0');
     await expect(page.getByTestId('product-stock-algae-off')).toHaveText('In stock: 12');
     expect(await page.evaluate(() => localStorage.getItem('cec:v1:cart'))).toBeNull();
-    expect(await page.evaluate(() => localStorage.getItem('cec:v1:orders'))).toBeNull();
+    expect(
+      JSON.parse(await page.evaluate(() => localStorage.getItem('cec:v1:orders') ?? '[]')),
+    ).toHaveLength(12);
   });
 });

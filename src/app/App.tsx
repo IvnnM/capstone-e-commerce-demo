@@ -4,7 +4,10 @@ import CheckoutPage from '../features/checkout/CheckoutPage';
 import DashboardPage from '../features/dashboard/DashboardPage';
 import LoginPage from '../features/login/LoginPage';
 import OrdersPage from '../features/orders/OrdersPage';
+import ProductsPage from '../features/products/ProductsPage';
 import ShopPage from '../features/shop/ShopPage';
+import TransactionsPage from '../features/transactions/TransactionsPage';
+import RouteOptimizationPage from '../features/route/RouteOptimizationPage';
 import {
   LandingGate,
   RedirectIfAuthed,
@@ -58,6 +61,30 @@ export default function App() {
             element={
               <RequireRole role="Personnel">
                 <DashboardPage />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/dashboard/products"
+            element={
+              <RequireRole role="Personnel">
+                <ProductsPage />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/dashboard/transactions"
+            element={
+              <RequireRole role="Personnel">
+                <TransactionsPage />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/dashboard/route"
+            element={
+              <RequireRole role="Personnel">
+                <RouteOptimizationPage />
               </RequireRole>
             }
           />

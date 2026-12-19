@@ -6,11 +6,17 @@ import type {
   OrderStatus,
   PaymentMethod,
   Product,
+  Province,
+  RoutableOrder,
 } from '../types/entities';
+import { PROVINCES } from './cities';
 import { getCollection, saveCollection } from './db';
-import { INITIAL_PRODUCTS, ensureSeedData } from './seed';
+import { getProducts, parseProduct } from './products';
+import { DELIVERY_FEE, ensureSeedData } from './seed';
 
-export const DELIVERY_FEE = 50;
+export { DELIVERY_FEE };
+export { getProducts };
+
 export const ORDER_STATUSES: readonly OrderStatus[] = [
   'Pending',
   'To Ship',
@@ -36,12 +42,23 @@ export type PlaceOrderInput = {
   paymentMethod: PaymentMethod;
   cart: readonly CartItem[];
   products: readonly Product[];
+  city: string;
+  province: Province;
+  latitude: number;
+  longitude: number;
   now?: Date;
 };
 
 export type PlaceOrderResult =
   | { ok: true; order: Order; products: Product[] }
-  | { ok: false; reason: 'empty-cart' | 'invalid-item' | 'storage-error' };
+  | {
+      ok: false;
+      reason:
+        | 'empty-cart'
+        | 'invalid-item'
+        | 'invalid-location'
+        | 'storage-error';
+    };
 
 export type UpdateOrderStatusResult =
   | { ok: true; order: Order; orders: Order[]; products: Product[] }
@@ -71,21 +88,44 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function isProduct(value: unknown): value is Product {
-  if (!isRecord(value)) return false;
+function isProvince(value: unknown): value is Province {
   return (
-    typeof value.id === 'string' &&
-    value.id.length > 0 &&
-    typeof value.name === 'string' &&
-    typeof value.description === 'string' &&
-    typeof value.image === 'string' &&
-    typeof value.price === 'number' &&
-    Number.isFinite(value.price) &&
-    value.price >= 0 &&
-    typeof value.stock === 'number' &&
-    Number.isInteger(value.stock) &&
-    value.stock >= 0
+    typeof value === 'string' &&
+    (PROVINCES as readonly string[]).includes(value)
   );
+}
+
+function isFiniteNumber(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value);
+}
+
+function isValidLatitude(value: unknown): value is number {
+  return isFiniteNumber(value) && value >= -90 && value <= 90;
+}
+
+function isValidLongitude(value: unknown): value is number {
+  return isFiniteNumber(value) && value >= -180 && value <= 180;
+}
+
+export interface OrderLocation {
+  city: string;
+  province: Province;
+  latitude: number;
+  longitude: number;
+}
+
+export function parseOrderLocation(value: unknown): OrderLocation | null {
+  if (!isRecord(value)) return null;
+  const { city, province, latitude, longitude } = value;
+  if (typeof city !== 'string' || city.trim().length === 0) return null;
+  if (!isProvince(province)) return null;
+  if (!isValidLatitude(latitude) || !isValidLongitude(longitude)) return null;
+  return {
+    city: city.trim(),
+    province,
+    latitude,
+    longitude,
+  };
 }
 
 function isOrderItem(value: unknown): value is OrderItem {
@@ -94,11 +134,11 @@ function isOrderItem(value: unknown): value is OrderItem {
     typeof value.productId === 'string' &&
     typeof value.name === 'string' &&
     typeof value.image === 'string' &&
-    typeof value.unitPrice === 'number' &&
+    isFiniteNumber(value.unitPrice) &&
     typeof value.quantity === 'number' &&
     Number.isInteger(value.quantity) &&
     value.quantity > 0 &&
-    typeof value.lineTotal === 'number'
+    isFiniteNumber(value.lineTotal)
   );
 }
 
@@ -109,32 +149,79 @@ function isOrderStatus(value: unknown): value is OrderStatus {
   );
 }
 
-function isOrder(value: unknown): value is Order {
-  if (!isRecord(value)) return false;
-  return (
-    typeof value.id === 'string' &&
-    typeof value.customerName === 'string' &&
-    typeof value.customerEmail === 'string' &&
-    typeof value.phone === 'string' &&
-    typeof value.address === 'string' &&
-    typeof value.note === 'string' &&
-    (value.paymentMethod === 'Cash on Delivery' || value.paymentMethod === 'GCash') &&
-    Array.isArray(value.items) &&
-    value.items.every(isOrderItem) &&
-    typeof value.subtotal === 'number' &&
-    typeof value.deliveryFee === 'number' &&
-    typeof value.total === 'number' &&
-    isOrderStatus(value.status) &&
-    typeof value.createdAt === 'string'
-  );
+function parseOrderBase(value: unknown): Order | null {
+  if (!isRecord(value)) return null;
+  const {
+    id,
+    customerName,
+    customerEmail,
+    phone,
+    address,
+    note,
+    paymentMethod,
+    items,
+    subtotal,
+    deliveryFee,
+    total,
+    status,
+    createdAt,
+  } = value;
+
+  if (
+    typeof id !== 'string' ||
+    typeof customerName !== 'string' ||
+    typeof customerEmail !== 'string' ||
+    typeof phone !== 'string' ||
+    typeof address !== 'string' ||
+    typeof note !== 'string' ||
+    (paymentMethod !== 'Cash on Delivery' && paymentMethod !== 'GCash') ||
+    !Array.isArray(items) ||
+    !items.every(isOrderItem) ||
+    !isFiniteNumber(subtotal) ||
+    !isFiniteNumber(deliveryFee) ||
+    !isFiniteNumber(total) ||
+    !isOrderStatus(status) ||
+    typeof createdAt !== 'string'
+  ) {
+    return null;
+  }
+
+  return {
+    id,
+    customerName,
+    customerEmail,
+    phone,
+    address,
+    note,
+    paymentMethod,
+    items: items.map((item) => ({ ...item })),
+    subtotal,
+    deliveryFee,
+    total,
+    status,
+    createdAt,
+  };
 }
 
-export function getProducts(): Product[] {
-  ensureSeedData();
-  const stored = getCollection<unknown>('products').filter(isProduct);
-  const products =
-    stored.length > 0 ? stored : INITIAL_PRODUCTS.map((product) => ({ ...product }));
-  return products.map((product) => ({ ...product }));
+/**
+ * Validates an order, tolerating legacy records without a map pin. Partial
+ * or invalid location fields are stripped rather than rejecting the order.
+ */
+export function parseOrder(value: unknown): Order | null {
+  const base = parseOrderBase(value);
+  if (!base) return null;
+  const location = parseOrderLocation(value);
+  return location ? { ...base, ...location } : base;
+}
+
+export function hasMapPin(order: Order): order is RoutableOrder {
+  return (
+    typeof order.city === 'string' &&
+    order.city.trim().length > 0 &&
+    isProvince(order.province) &&
+    isValidLatitude(order.latitude) &&
+    isValidLongitude(order.longitude)
+  );
 }
 
 export function getCart(): CartItem[] {
@@ -194,6 +281,7 @@ export function addToCart(
 ): CartItem[] | null {
   const product = products.find((candidate) => candidate.id === productId);
   if (!product || !Number.isInteger(quantity) || quantity < 1) return null;
+  if (product.stock === 0) return null;
 
   const existing = cart.find((item) => item.productId === productId);
   const nextQuantity = (existing?.quantity ?? 0) + quantity;
@@ -231,7 +319,13 @@ export function removeFromCart(
 }
 
 export function getOrders(): Order[] {
-  return getCollection<unknown>('orders').filter(isOrder);
+  ensureSeedData();
+  const orders: Order[] = [];
+  for (const entry of getCollection<unknown>('orders')) {
+    const order = parseOrder(entry);
+    if (order) orders.push(order);
+  }
+  return orders;
 }
 
 function compareOrdersNewestFirst(a: Order, b: Order): number {
@@ -239,7 +333,7 @@ function compareOrdersNewestFirst(a: Order, b: Order): number {
   return byDate !== 0 ? byDate : b.id.localeCompare(a.id);
 }
 
-/** All orders newest first for the Personnel queue. */
+/** All orders newest first for the Personnel workspace. */
 export function getOrderQueue(): Order[] {
   return getOrders().sort(compareOrdersNewestFirst);
 }
@@ -250,6 +344,27 @@ export function getCustomerOrders(customerEmail: string): Order[] {
   return getOrders()
     .filter((order) => order.customerEmail.trim().toLowerCase() === normalized)
     .sort(compareOrdersNewestFirst);
+}
+
+/** To Ship orders with complete map pins, ordered by ID for route planning. */
+export function getRoutableToShipOrders(): RoutableOrder[] {
+  return getOrders()
+    .filter(
+      (order): order is RoutableOrder =>
+        order.status === 'To Ship' && hasMapPin(order),
+    )
+    .sort((a, b) => a.id.localeCompare(b.id));
+}
+
+export function nextOrderId(orders: readonly Pick<Order, 'id'>[]): string {
+  let max = 0;
+  for (const order of orders) {
+    const match = /^ORD-(\d+)$/.exec(order.id);
+    if (!match) continue;
+    const value = Number.parseInt(match[1] ?? '', 10);
+    if (Number.isFinite(value) && value > max) max = value;
+  }
+  return `ORD-${String(max + 1).padStart(4, '0')}`;
 }
 
 /**
@@ -306,6 +421,10 @@ export function updateOrderStatus(
   return { ok: true, order: nextOrder, orders: nextOrders, products: nextProducts };
 }
 
+export function isValidOrderLocation(location: unknown): location is OrderLocation {
+  return parseOrderLocation(location) !== null;
+}
+
 export function placeOrder(input: PlaceOrderInput): PlaceOrderResult {
   const items: OrderItem[] = [];
   const orderedQuantities = new Map<string, number>();
@@ -335,10 +454,18 @@ export function placeOrder(input: PlaceOrderInput): PlaceOrderResult {
 
   if (items.length === 0) return { ok: false, reason: 'empty-cart' };
 
+  const location = parseOrderLocation({
+    city: input.city,
+    province: input.province,
+    latitude: input.latitude,
+    longitude: input.longitude,
+  });
+  if (!location) return { ok: false, reason: 'invalid-location' };
+
   const subtotal = items.reduce((total, item) => total + item.lineTotal, 0);
   const orders = getOrders();
   const order: Order = {
-    id: `ORD-${String(orders.length + 1).padStart(4, '0')}`,
+    id: nextOrderId(orders),
     customerName: input.customerName,
     customerEmail: input.customerEmail,
     phone: input.phone,
@@ -351,6 +478,7 @@ export function placeOrder(input: PlaceOrderInput): PlaceOrderResult {
     total: subtotal + DELIVERY_FEE,
     status: 'Pending',
     createdAt: (input.now ?? new Date()).toISOString(),
+    ...location,
   };
 
   const nextProducts = input.products.map((product) => {
@@ -379,3 +507,5 @@ export function placeOrder(input: PlaceOrderInput): PlaceOrderResult {
 
   return { ok: true, order, products: nextProducts };
 }
+
+export { parseProduct };
