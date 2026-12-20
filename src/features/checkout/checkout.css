@@ -372,6 +372,53 @@
   line-height: 1.5;
 }
 
+.checkout-page .checkout-pin-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+}
+
+.checkout-page .checkout-pin-search {
+  flex: 1;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.checkout-page .checkout-pin-search input {
+  width: auto;
+  flex: 1;
+}
+
+.checkout-page .checkout-pin-search button {
+  width: auto;
+  padding: 0.65rem 0.9rem;
+  white-space: nowrap;
+}
+
+.checkout-page .checkout-pin-actions button {
+  width: auto;
+  padding: 0.65rem 1rem;
+  border: none;
+  border-radius: 8px;
+  background-color: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.checkout-page .checkout-pin-actions button:hover {
+  background-color: rgba(255, 255, 255, 0.26);
+}
+
+.checkout-page .checkout-pin-actions button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 .checkout-page .checkout-pin-frame,
 .checkout-page .checkout-pin-loading {
   position: relative;

@@ -157,6 +157,8 @@ story.
 - [x] T048 Add `cec:v1:route-cache` persistence with 5-entry eviction, coordinate-key invalidation, simplified geometry, and logout reset cleanup.
 - [x] T049 Wire Route Optimization to live OSRM first, cache/fallback second, source badges, Retry, and road polyline geometry in `RouteMap`.
 - [x] T050 Amend route specification, plan, research, data model, UI contract, quickstart, and validation traceability for real-road routing.
+- [x] T051 Add search input field and button in checkout pin card; implement search logic to match service city names and set location resolution.
+- [x] T052 Add 'Use my current location' button with geolocation handling and municipality resolution in checkout pin card.
 
 ---
 

@@ -204,6 +204,8 @@ A Customer at checkout chooses their city and places a pin on the map for the ex
 - **FR-043**: The map MUST render with no network connection; online tiles are optional.
 - **FR-044**: A keyboard-only Customer MUST be able to complete checkout by choosing a city and keeping the default pin, without interacting with the map.
 - **FR-045**: Every new control MUST have a visible label and be keyboard reachable; map errors MUST be associated with the City field.
+- **FR-051**: Searching for a service city (via the search input) MUST select that city, place the pin at its center, and set location resolution to valid.
+- **FR-052**: Using "Use my current location" MUST request browser geolocation, place the pin at the returned coordinates, resolve the municipality, and set location resolution based on whether the point is inside a service city or outside all five provinces.
 
 **Data and demo behavior**
 

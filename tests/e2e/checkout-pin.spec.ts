@@ -111,6 +111,32 @@ function collectAppErrors(page: Page): string[] {
   return errors;
 }
 
+async function trackGeolocation(
+  page: Page,
+  position: { latitude: number; longitude: number },
+): Promise<void> {
+  await page.addInitScript((coords) => {
+    const calls = { getCurrentPosition: 0, watchPosition: 0 };
+    (window as unknown as { __geo?: typeof calls }).__geo = calls;
+    Object.defineProperty(navigator, 'geolocation', {
+      configurable: true,
+      value: {
+        getCurrentPosition: (success: (result: unknown) => void) => {
+          calls.getCurrentPosition += 1;
+          success({
+            coords: { latitude: coords.latitude, longitude: coords.longitude },
+          });
+        },
+        watchPosition: () => {
+          calls.watchPosition += 1;
+          return 1;
+        },
+        clearWatch: () => undefined,
+      },
+    });
+  }, position);
+}
+
 async function openCheckout(page: Page): Promise<void> {
   await signIn(page, CUSTOMER);
   await expect(page).toHaveURL(/#\/shop$/);
@@ -566,6 +592,53 @@ test.describe('US5 — Checkout delivery pin', () => {
     await expect(page.getByTestId('checkout-pin-map')).toHaveAttribute(
       'data-map-ready',
       'true',
+    );
+    expect(errors).toEqual([]);
+  });
+
+  test('search for a service city sets pin and selects city', async ({ page }) => {
+    const errors = collectAppErrors(page);
+    await blockExternalRequests(page);
+    await openCheckout(page);
+
+    await page.getByTestId('checkout-pin-search').fill('Lipa City');
+    await page.getByTestId('checkout-pin-search-submit').click();
+    await expect(page.getByTestId('checkout-pin-marker')).toBeVisible();
+    await expect(page.getByTestId('checkout-city')).toHaveValue('lipa-city');
+    await expect(page.getByTestId('checkout-pin-summary')).toHaveText(
+      'Lipa City, Batangas · 13.94173, 121.17477',
+    );
+    expect(errors).toEqual([]);
+  });
+
+  test('search for a non-existent city shows error and keeps no pin', async ({ page }) => {
+    const errors = collectAppErrors(page);
+    await blockExternalRequests(page);
+    await openCheckout(page);
+
+    await page.getByTestId('checkout-pin-search').fill('NonExistent City');
+    await page.getByTestId('checkout-pin-search-submit').click();
+    await expect(page.getByTestId('checkout-city-error')).toHaveText(
+      'No service city matches "NonExistent City".',
+    );
+    await expect(page.getByTestId('checkout-pin-marker')).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test('use my current location sets pin inside a service city', async ({ page }) => {
+    await trackGeolocation(page, {
+      latitude: 14.11712,
+      longitude: 120.96544,
+    });
+    const errors = collectAppErrors(page);
+    await blockExternalRequests(page);
+    await openCheckout(page);
+
+    await page.getByTestId('checkout-pin-use-location').click();
+    await expect(page.getByTestId('checkout-pin-marker')).toBeVisible();
+    await expect(page.getByTestId('checkout-city')).toHaveValue('tagaytay-city');
+    await expect(page.getByTestId('checkout-pin-summary')).toHaveText(
+      'Tagaytay City, Cavite · 14.11712, 120.96544',
     );
     expect(errors).toEqual([]);
   });
