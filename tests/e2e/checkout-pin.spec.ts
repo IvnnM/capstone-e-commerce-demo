@@ -596,35 +596,6 @@ test.describe('US5 — Checkout delivery pin', () => {
     expect(errors).toEqual([]);
   });
 
-  test('search for a service city sets pin and selects city', async ({ page }) => {
-    const errors = collectAppErrors(page);
-    await blockExternalRequests(page);
-    await openCheckout(page);
-
-    await page.getByTestId('checkout-pin-search').fill('Lipa City');
-    await page.getByTestId('checkout-pin-search-submit').click();
-    await expect(page.getByTestId('checkout-pin-marker')).toBeVisible();
-    await expect(page.getByTestId('checkout-city')).toHaveValue('lipa-city');
-    await expect(page.getByTestId('checkout-pin-summary')).toHaveText(
-      'Lipa City, Batangas · 13.94173, 121.17477',
-    );
-    expect(errors).toEqual([]);
-  });
-
-  test('search for a non-existent city shows error and keeps no pin', async ({ page }) => {
-    const errors = collectAppErrors(page);
-    await blockExternalRequests(page);
-    await openCheckout(page);
-
-    await page.getByTestId('checkout-pin-search').fill('NonExistent City');
-    await page.getByTestId('checkout-pin-search-submit').click();
-    await expect(page.getByTestId('checkout-city-error')).toHaveText(
-      'No service city matches "NonExistent City".',
-    );
-    await expect(page.getByTestId('checkout-pin-marker')).toHaveCount(0);
-    expect(errors).toEqual([]);
-  });
-
   test('use my current location sets pin inside a service city', async ({ page }) => {
     await trackGeolocation(page, {
       latitude: 14.11712,

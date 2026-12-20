@@ -10,7 +10,7 @@ import {
 import { Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext';
 import type { PinPoint } from '../../components/maps/PinPickerMap';
-import { citiesByProvince, getServiceCity, SERVICE_CITIES } from '../../data/cities';
+import { citiesByProvince, getServiceCity } from '../../data/cities';
 import {
   findMunicipalityAt,
   loadAllProvinces,
@@ -26,7 +26,7 @@ import {
   getProducts,
   placeOrder,
 } from '../../data/shop';
-import type { Order, PaymentMethod, Product, Province, ServiceCity } from '../../types/entities';
+import type { Order, PaymentMethod, Product, Province } from '../../types/entities';
 import '../../styles/capstone/customer.css';
 import '../shop/shop.css';
 import './checkout.css';
@@ -64,7 +64,6 @@ export default function CheckoutPage() {
   const [locationResolution, setLocationResolution] =
     useState<LocationResolution>(null);
   const [cityError, setCityError] = useState<string | null>(null);
-  const [searchQuery, setSearchQuery] = useState(''); // For exact location search
   const [geoStatus, setGeoStatus] = useState<'idle' | 'locating' | 'error'>('idle'); // For geolocation button
   const [centerToken, setCenterToken] = useState(0);
   const [note, setNote] = useState('');
@@ -134,34 +133,6 @@ export default function CheckoutPage() {
       reason: hit ? 'non-service' : 'outside',
     });
     setCityError(hit ? NON_SERVICE_ERROR : OUTSIDE_ERROR);
-  };
-
-  const applyServiceCity = (city: ServiceCity) => {
-    setSelectedCityId(city.id);
-    setPin({ latitude: city.latitude, longitude: city.longitude });
-    setLocationResolution({
-      kind: 'valid',
-      cityId: city.id,
-      cityName: city.name,
-      province: city.province,
-    });
-    setCityError(null);
-    setCenterToken((value) => value + 1);
-  };
-
-  const handleSearchSubmit = () => {
-    const query = searchQuery.trim();
-    if (!query) return;
-    const normalized = query.toLowerCase();
-    const match = SERVICE_CITIES.find(
-      (city) => city.name.toLowerCase() === normalized,
-    );
-    if (!match) {
-      setCityError(`No service city matches "${query}".`);
-      return;
-    }
-    applyServiceCity(match);
-    setSearchQuery('');
   };
 
   const handleUseCurrentLocation = () => {
@@ -609,26 +580,6 @@ export default function CheckoutPage() {
                       pin must stay inside one of the 20 listed service cities.
                     </p>
                     <div className="checkout-pin-actions">
-                      <div className="checkout-pin-search">
-                        <input
-                          type="text"
-                          placeholder="Search a service city (e.g., Lipa City)"
-                          value={searchQuery}
-                          onChange={(e) => setSearchQuery(e.target.value)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter') handleSearchSubmit();
-                          }}
-                          data-testid="checkout-pin-search"
-                          aria-label="Search service city"
-                        />
-                        <button
-                          type="button"
-                          data-testid="checkout-pin-search-submit"
-                          onClick={handleSearchSubmit}
-                        >
-                          Search
-                        </button>
-                      </div>
                       <button
                         type="button"
                         data-testid="checkout-pin-use-location"

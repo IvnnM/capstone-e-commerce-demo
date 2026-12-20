@@ -378,24 +378,6 @@
   margin-bottom: 0.85rem;
 }
 
-.checkout-page .checkout-pin-search {
-  flex: 1;
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-}
-
-.checkout-page .checkout-pin-search input {
-  width: auto;
-  flex: 1;
-}
-
-.checkout-page .checkout-pin-search button {
-  width: auto;
-  padding: 0.65rem 0.9rem;
-  white-space: nowrap;
-}
-
 .checkout-page .checkout-pin-actions button {
   width: auto;
   padding: 0.65rem 1rem;
