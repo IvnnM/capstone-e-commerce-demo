@@ -185,13 +185,13 @@ A Customer at checkout chooses their city and places a pin on the map for the ex
 
 - **FR-028**: System MUST provide a Personnel-only Route Optimization screen at `/dashboard/route` listing every To Ship order with a map location, each with a checkbox selected by default, and a selected-stop count.
 - **FR-029**: The Optimize action MUST be disabled when no stop is selected and MUST compute a visit order that starts at the store, visits each selected stop once, and returns to the store.
-- **FR-030**: The route MUST use shortest-path calculation over bundled city locations, with travel time estimated at 35 km/h, and MUST show total distance, optimal time, random-route time for the same stops, and minutes saved.
+- **FR-030**: The route MUST optimize using OSRM road distances/durations when online, with `/table` matrix inputs and `/route` road geometry; the summary MUST show road distance, OSRM optimal/random time, and minutes saved. It MUST fall back to the matching cached road route or a clearly labeled offline straight-line 35 km/h estimate with Retry.
 - **FR-031**: The map MUST mark the store, number each stop in visit order, draw the path, fit the whole route, and open a popup with order ID, customer, address, city, total, and Mark Delivered.
 - **FR-032**: Mark Delivered MUST require confirmation, update the order to Delivered, remove the stop, recalculate the remaining route, and be reflected on the customer orders page.
 - **FR-033**: The screen MUST show an empty state with a link to Transactions when no To Ship order has a map location.
 - **FR-034**: The route MUST always start and end at the store; the screen MUST NOT require geolocation.
-- **FR-035**: The map, markers, and path MUST render with no network connection; online tiles are optional.
-- **FR-036**: A route of up to 12 stops MUST be computed and drawn in under one second on a standard desktop browser.
+- **FR-035**: Bundled map boundaries, markers, and a cached or offline-estimate path MUST render with no network connection; online tiles and OSRM roads are optional enhancements.
+- **FR-036**: A cached or fallback route of up to 12 stops MUST be computed and drawn in under one second; live OSRM route completion SHOULD not block the interactive screen.
 
 **Checkout delivery pin**
 
@@ -204,10 +204,11 @@ A Customer at checkout chooses their city and places a pin on the map for the ex
 - **FR-043**: The map MUST render with no network connection; online tiles are optional.
 - **FR-044**: A keyboard-only Customer MUST be able to complete checkout by choosing a city and keeping the default pin, without interacting with the map.
 - **FR-045**: Every new control MUST have a visible label and be keyboard reachable; map errors MUST be associated with the City field.
+- **FR-051**: Using "Use my current location" MUST request browser geolocation, place the pin at the returned coordinates, resolve the municipality, and set location resolution based on whether the point is inside a service city or outside all five provinces.
 
 **Data and demo behavior**
 
-- **FR-046**: The initial demo data MUST seed 12 real DKAT products with bundled images and 12 historical orders spread across the five provinces, multiple months, and the four order statuses, in addition to the two demo accounts.
+- **FR-046**: The initial demo data MUST seed 12 real DKAT products with bundled images and 12 historical orders spread across the five provinces, multiple months, and the four order statuses, in addition to the existing single demo account from the login slice.
 - **FR-047**: A confirmed logout MUST remove every demo-owned key, restore the seeded products and orders, and sign the user out, preserving the login slice's reset behavior.
 - **FR-048**: Stored records MUST be validated on read. Missing product restock thresholds MUST normalize to 5; orders missing city or coordinates MUST be treated as No map pin; malformed records MUST be discarded, never rendered as valid.
 - **FR-049**: All data MUST persist in browser storage under the `cec:v1:` namespace; the feature MUST remain fully client-side with no backend or server API.
@@ -219,7 +220,7 @@ A Customer at checkout chooses their city and places a pin on the map for the ex
 - **Order**: A customer order with the existing customer, item, total, payment, status, and date fields, plus city, province, latitude, and longitude for routing. Declined orders return their stock.
 - **City**: A Region IV-A municipality with name, province, center coordinates, and boundary polygon. Used by checkout, the revenue map, and route calculation.
 - **Route Plan**: The selected To Ship orders, their visit order, total distance, estimated time at 35 km/h, random-route time, and minutes saved.
-- **Initial Demo Data**: The seeded 12 products and 12 historical orders restored on every confirmed logout, together with the two demo accounts from the login slice.
+- **Initial Demo Data**: The seeded 12 products and 12 historical orders restored on every confirmed logout, together with the single `customer@demo.example` demo account from the login slice (`Personnel` is an active role on that same account via `RoleSwitch`, not a second login).
 
 ## Success Criteria *(mandatory)*
 

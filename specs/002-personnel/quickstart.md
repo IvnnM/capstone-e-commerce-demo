@@ -18,7 +18,8 @@ npx playwright install msedge   # only if Edge channel is not already available
 ```
 
 New dependencies in `package.json`: `leaflet@^1.9`, `react-leaflet@^5`, `chart.js@^4`;
-dev: `@types/leaflet`. No `leaflet-routing-machine`, no `react-chartjs-2`.
+dev: `@types/leaflet`. No `leaflet-routing-machine`, no `react-chartjs-2`. Route optimization
+calls public OSRM directly with no key; failures use cache or offline fallback.
 
 ## Run the app
 
@@ -27,9 +28,12 @@ npm run dev
 # open http://127.0.0.1:5173
 ```
 
-Sign in at `/#/login` with a demo account:
-- **Customer**: `customer@demo.example` / `demo`
-- **Personnel**: `personnel@demo.example` / `demo`
+Sign in at `/#/login` with the single demo account:
+- **Account**: `customer@demo.example` / `demo` (signs in as Customer on `/#/shop`).
+- **Personnel**: after sign-in, choose `Personnel` in the **Active role** select
+  (`data-testid="role-switch"`) on the sidebar/header. The same account identity
+  (`Demo Customer`) is kept and the app routes to `/#/dashboard`. There is no separate
+  `personnel@demo.example` login; staff/unknown emails are rejected by the login slice.
 
 ## Automated verification
 
@@ -46,8 +50,10 @@ polygons, markers, popups, and polylines are proven to render without network ti
 
 ### US1 — Personnel dashboard overview
 
-1. Sign in as Personnel and land on `/#/dashboard`. Header shows `Welcome, Demo Personnel!` and
-   today's long date; sidebar has Dashboard (active), Products, Transactions, Route Optimization.
+1. Sign in with the demo account, switch **Active role** to `Personnel`, and land on
+   `/#/dashboard`. Header shows `Welcome, Demo Customer!` and today's long date; the sidebar
+   profile shows `Demo Customer` / `Personnel · customer@demo.example`; sidebar has Dashboard
+   (active), Products, Transactions, Route Optimization.
 2. Stat cards: Total Transactions `12`, Total Revenue `₱14,210`, Pending Orders `3`, To Ship `4`,
    Delivered `3`.
 3. Charts: sales trend lists 12 monthly buckets; revenue-by-province lists Batangas `₱2,960`,
@@ -64,7 +70,8 @@ polygons, markers, popups, and polylines are proven to render without network ti
    e2e). Map polygons and interactions still work; no error dialog for failed tiles.
 7. Place a new order as Customer, switch to Personnel, reload dashboard: counts, charts, and map
    update from storage.
-8. Logout and reset → sign back in as Personnel: 12 products and 12 freshly dated orders return.
+8. Logout and reset → guest shop; sign back in and switch to `Personnel`: 12 products and
+   12 freshly dated orders return.
 
 ### US2 — Product and inventory management
 
@@ -101,8 +108,8 @@ polygons, markers, popups, and polylines are proven to render without network ti
    confirm/cancel on another order to confirm Cancel changes nothing.
 5. On ORD-0006 (To Ship) click `Delivered` → confirm → status `Delivered`, counts update;
    Delivered and Declined cards offer no action buttons.
-6. As Demo Customer place an order, sign in as Personnel, move it through To Ship → Delivered;
-   back as Customer, `/#/orders` shows Delivered after refresh.
+6. Place an order as Demo Customer, switch **Active role** to `Personnel`, move it through
+   To Ship → Delivered; switch back to `Customer` and `/#/orders` shows Delivered after refresh.
 7. Legacy check (DevTools): inject an order without city/province/lat/lng into
    `cec:v1:orders` → card shows `No map pin`, no crash, excluded from Route Optimization.
 
@@ -148,8 +155,8 @@ polygons, markers, popups, and polylines are proven to render without network ti
    subtotal + ₱50.
 6. Keyboard-only check: reload, use Tab/arrow keys to choose a city, fill phone/address, submit
    without touching the map → order placed.
-7. As Personnel open Transactions → order card shows `City, Province`; open Route Optimization
-   (if moved to To Ship) → new order appears as a routable stop.
+7. Switch **Active role** to `Personnel`, open Transactions → order card shows `City, Province`;
+   open Route Optimization (if moved to To Ship) → new order appears as a routable stop.
 8. Offline check: block external requests; bundled polygons and pin still render; tile failures
    ignored.
 
@@ -193,3 +200,8 @@ Compare side by side with `..\CAPSTONE`:
   click/drag sync, out-of-area errors, confirmation city/province, flat fee, keyboard-only.
 - Existing `login`, `shop`, `orders`, `header`, `polish`, `design` specs updated for seeded
   counts/IDs and new nav, all passing.
+- `tests/e2e/polish-pages.spec.ts`: accessibility sweep (dialog focus, tab roving keyboard,
+  route/checkout keyboard map controls, chart/label semantics) and resilience sweep
+  (targeted storage failures and rollback, legacy/malformed data, logout reset from every
+  `/dashboard/*` route).
+- FR/SC traceability, T041–T044 audit notes, and gate results: `validation.md`.

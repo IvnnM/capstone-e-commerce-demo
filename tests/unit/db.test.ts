@@ -221,8 +221,13 @@ describe('localStorage persistence layer', () => {
 
     expect(INITIAL_SEED.products).toBeDefined();
     expect(() => reseedInitialData()).not.toThrow();
-    expect(keysIn(storage)).toEqual(['other-app-key', 'cec:v1:products']);
-    expect(getCollection('products')).toHaveLength(6);
+    expect(keysIn(storage).sort()).toEqual([
+      'cec:v1:orders',
+      'cec:v1:products',
+      'other-app-key',
+    ]);
+    expect(getCollection('products')).toHaveLength(12);
+    expect(getCollection('orders')).toHaveLength(12);
   });
 
   it('reseedInitialData tolerates unavailable storage', () => {

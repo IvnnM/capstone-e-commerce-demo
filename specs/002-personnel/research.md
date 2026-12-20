@@ -120,9 +120,9 @@ demo code in this repository, and the approved spec; no open clarifications rema
 - **Alternatives considered**: `react-chartjs-2` (extra wrapper dependency, explicitly avoided —
   rejected); hand-rolled SVG charts (contradicts the approved Chart.js decision — rejected).
 
-## R6. Routing algorithm and RoutePlan
+## R6. Routing algorithm and RoutePlan (real roads revision)
 
-- **Decision**: Pure functions in `src/data/route.ts`:
+- **Decision**: Live routing in `src/data/osrm.ts` calls public OSRM `/table` for road distances/durations and `/route` for GeoJSON road geometry. Pure fallback functions remain in `src/data/route.ts`. Successful live plans are stored under `cec:v1:route-cache` by `src/data/routeCache.ts` (5 entries, simplified geometry). On network failure, use the matching cache or a labeled 35 km/h straight-line fallback with Retry.
   - `haversineKm(a, b)` great-circle distance between city/order coordinates.
   - City graph: nodes = `store` (`13.9653472,121.0304496`) + the 20 service cities; edges connect
     all node pairs (complete undirected graph) weighted by haversine km. Because edge weights are
